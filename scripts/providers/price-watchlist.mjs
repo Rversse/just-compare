@@ -1,7 +1,7 @@
 const DEFAULT_MAX_ITEMS = 40;
 const MIN_YEAR = 2018;
 const LOCAL_BRAND_PRIORITY = [
-  "samsung","apple","xiaomi","redmi","poco","oppo","vivo","realme",
+  "apple","samsung","xiaomi","redmi","poco","oppo","vivo","realme",
   "infinix","tecno","asus","honor","google","motorola","huawei",
   "nothing","oneplus","iqoo","itel","sony","nokia"
 ];
