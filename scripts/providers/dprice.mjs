@@ -86,8 +86,8 @@ export function offerMatchesVariant(offer, product, variant) {
     ...collectVariantLabels(offer),
     ...collectVariantLabels(product)
   ];
-  const ramText = new RegExp(`(?:\\b${ramTarget}\s*gb\\b|\\b${ramTarget}\s*[/+|]\s*${storageTarget}\\b)`, "i");
-  const storageText = new RegExp(`\\b${storageTarget}\s*gb\\b`, "i");
+  const ramText = new RegExp(`(?:\\b${ramTarget}\\s*gb\\b|\\b${ramTarget}\\s*[/+|]\\s*${storageTarget}\\b)`, "i");
+  const storageText = new RegExp(`\\b${storageTarget}\\s*gb\\b`, "i");
   return labels.some(label => ramText.test(label) && storageText.test(label));
 }
 
