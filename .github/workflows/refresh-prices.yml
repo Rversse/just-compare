@@ -1,6 +1,11 @@
 name: Refresh Indonesia smartphone prices
 
 on:
+  # Run once when the workflow itself is installed or changed on main.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/refresh-prices.yml"
   # Daily at 10:41 WIB. GitHub may delay scheduled runs during high load.
   schedule:
     - cron: "41 3 * * *"
