@@ -17,6 +17,10 @@
           "better": "lower"
         },
         {
+          "id": "global_msrp",
+          "label": "MSRP global (referensi)"
+        },
+        {
           "id": "official",
           "label": "Status resmi"
         }
