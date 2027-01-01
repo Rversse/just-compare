@@ -1,0 +1,44 @@
+name: Refresh USD-IDR reference exchange rate
+
+on:
+  schedule:
+    - cron: "35 16 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: refresh-usd-idr-reference-rate
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Refresh reference exchange rate
+        run: node scripts/refresh-exchange-rates.mjs
+      - name: Open exchange-rate update PR
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "data: refresh USD-IDR reference exchange rate"
+          title: "data: refresh USD-IDR reference exchange rate"
+          body: |
+            Automated USD/IDR reference-rate snapshot from Frankfurter.
+
+            - Original USD MSRP values remain unchanged.
+            - The rate is used only for clearly labeled IDR estimates.
+            - This is not a bank/card transaction rate or local retail price.
+          branch: automation/refresh-usd-idr-rate
+          delete-branch: true
+          add-paths: |
+            data/exchange-rates.json
