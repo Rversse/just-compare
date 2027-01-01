@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { normalizeSearchIndex } from "./providers/techapi.mjs";
 import { normalizePriceObservation, resolveField } from "./lib/normalizer.mjs";
 import { appendPriceHistory, offerMatchesVariant } from "./providers/dprice.mjs";
-import { buildAutomaticPriceWatchlist } from "./providers/price-watchlist.mjs";
+import { buildAutomaticPriceWatchlist, normalizePriceSearchName } from "./providers/price-watchlist.mjs";
 
 const index = {
   fields: ["slug","name","brand","year","base_model_slug","ram_gb","storage_options_gb","soc","battery_mah","display.size_inch","msrp_usd"],
@@ -21,23 +21,30 @@ assert.equal(normalized.rows[0].length, normalized.fields.length);
 assert.equal(normalized.rows[1].length, normalized.fields.length);
 
 const automaticWatchlist = buildAutomaticPriceWatchlist({
-  fields: ["slug","name","brand","year","base_model_slug","ram_gb","storage_options_gb"],
+  fields: ["slug","name","brand","year","base_model_slug","ram_gb","storage_options_gb","verified"],
   rows: [
-    ["samsung-galaxy-s25","Samsung Galaxy S25","samsung",2025,"samsung-galaxy-s25",12,[256,512]],
-    ["samsung-galaxy-s25-8gb","Samsung Galaxy S25","samsung",2025,"samsung-galaxy-s25",8,[128]],
-    ["apple-iphone-17","iPhone 17","apple",2025,"apple-iphone-17",8,[256,512]],
-    ["old-model","Old model","samsung",2017,"old-model",4,[64]],
-    ["no-variant","No variant metadata","google",2025,"no-variant",null,[]]
+    ["samsung-galaxy-s25","Samsung Galaxy S25","samsung",2025,"samsung-galaxy-s25",12,[256,512],true],
+    ["samsung-galaxy-s25-8gb","Samsung Galaxy S25","samsung",2025,"samsung-galaxy-s25",8,[128],true],
+    ["apple-iphone-17","iPhone 17","apple",2025,"apple-iphone-17",8,[256,512],true],
+    ["unverified-phone","Unverified Phone","samsung",2026,"unverified-phone",8,[128],false],
+    ["old-model","Old model","samsung",2017,"old-model",4,[64],true],
+    ["no-variant","No variant metadata","google",2025,"no-variant",null,[],true]
   ]
 });
-assert.equal(automaticWatchlist.length, 2, "watchlist must select one exact base-model variant per eligible model");
+assert.equal(automaticWatchlist.length, 2, "watchlist must select verified exact base-model variants only");
 assert.equal(automaticWatchlist[0].phoneId, "apple-iphone-17", "newer models should be prioritized");
 assert.deepEqual(automaticWatchlist[0].variant, { ramGb:8, storageGb:256, label:"8 GB RAM / 256 GB" });
 assert.equal(automaticWatchlist[1].phoneId, "samsung-galaxy-s25");
 assert.equal(automaticWatchlist[1].variant.ramGb,12, "must use the base model record, not a duplicated variant slug");
 assert.equal(automaticWatchlist[1].variant.storageGb,256, "must choose a concrete storage option");
 
-const resolved = resolveField([
+
+assert.equal(normalizePriceSearchName(
+  "Huawei Enjoy 90 Dual SIM TD-LTE CN 128GB JUY-AL80 / Changxiang 90 (Huawei Judy B)",
+  "Huawei"
+), "Enjoy 90", "regional codes, aliases, and capacities must not pollute product search");
+assert.equal(normalizePriceSearchName("ASUS ROG Phone 10 Pro Edition", "ASUS"), "ROG Phone 10 Pro Edition");
+\nconst resolved = resolveField([
   { value: "AMOLED", source: { providerId:"techapi", checkedAt:"2026-10-01", verificationStatus:"unverified", priority:80 } },
   { value: "LTPO AMOLED", source: { providerId:"manufacturer", checkedAt:"2026-09-01", verificationStatus:"verified", priority:100 } }
 ]);
