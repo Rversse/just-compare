@@ -40,7 +40,7 @@ async function loadProviderRegistry() {
     state.providerRegistry = registry;
     const configuredBase = registry.providers?.techapi?.apiBase;
     if (typeof configuredBase === "string" && configuredBase.startsWith("https://")) {
-      TECH_API_BASE = configuredBase.replace(/\\/$/, "");
+      TECH_API_BASE = configuredBase.replace(/\/$/, "");
     }
   } catch (error) {
     console.warn("Provider registry tidak dapat dimuat; memakai konfigurasi TechAPI bawaan.", error);
