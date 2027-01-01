@@ -44,6 +44,9 @@ assert.equal(normalizePriceSearchName(
   "Huawei"
 ), "Enjoy 90", "regional codes, aliases, and capacities must not pollute product search");
 assert.equal(normalizePriceSearchName("ASUS ROG Phone 10 Pro Edition", "ASUS"), "ROG Phone 10 Pro Edition");
+assert.equal(normalizePriceSearchName("Samsung Galaxy A57 5G 128GB", "Samsung"), "Galaxy A57 5G");
+assert.equal(normalizePriceSearchName("Redmi Note 13 (5G)", "Redmi"), "Note 13 (5G)");
+
 
 const resolved = resolveField([
   { value: "AMOLED", source: { providerId:"techapi", checkedAt:"2026-10-01", verificationStatus:"unverified", priority:80 } },
