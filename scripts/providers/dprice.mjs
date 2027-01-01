@@ -5,7 +5,7 @@ const WATCHLIST_PATH = "data/price-watchlist.json";
 const OUTPUT_PATH = "data/prices.json";
 const BASE_URL = "https://dprice.id/api/v1";
 const MAX_ITEMS = 80;
-const MIN_MATCH_SCORE = 0.78;
+const MIN_MATCH_SCORE = 0.7;
 const EXCLUDED_WORDS = new Set([
   "case","cases","cover","casing","charger","charging","adapter","cable",
   "tempered","glass","screen","protector","replacement","spare","parts",
@@ -112,7 +112,10 @@ async function apiGet(path, apiKey) {
   });
   if (!response.ok) {
     const remaining = response.headers.get("X-Quota-Remaining");
-    throw new Error("DPrice HTTP " + response.status + (remaining ? " (quota remaining " + remaining + ")" : ""));
+    const detail = (await response.text().catch(() => "")).slice(0, 240).replace(/\\s+/g, " ");
+    throw new Error("DPrice HTTP " + response.status +
+      (remaining ? " (quota remaining " + remaining + ")" : "") +
+      (detail ? ": " + detail : ""));
   }
   return response.json();
 }
@@ -172,23 +175,46 @@ export async function refreshDPrice() {
 
     try {
       if (requests) await pause(2100);
-      const search = await apiGet(
-        "/products?query=" + encodeURIComponent(item.query) + "&product_type=smartphone",
-        apiKey
-      );
-      requests++;
-      const products = extractItems(search);
-      const ranked = products.map(product => ({
-        product,
-        score: matchScore(item.query, product.name || product.title || product.product_name)
-      })).filter(result => result.score >= MIN_MATCH_SCORE)
-        .sort((a,b)=>b.score-a.score);
+      const searchQueries = [...new Set([
+        item.query,
+        item.model
+      ].map(value => String(value || "").trim()).filter(Boolean))];
+      let ranked = [];
+      let searchError = null;
+      for (const query of searchQueries) {
+        try {
+          if (requests) await pause(2100);
+          const search = await apiGet(
+            "/products?query=" + encodeURIComponent(query) + "&product_type=smartphone",
+            apiKey
+          );
+          requests++;
+          const products = extractItems(search);
+          const matches = products.map(product => ({
+            product,
+            score: matchScore(item.model, product.name || product.title || product.product_name)
+          })).filter(result => result.score >= MIN_MATCH_SCORE)
+            .sort((a,b)=>b.score-a.score);
+          if (matches.length) {
+            ranked = matches;
+            break;
+          }
+        } catch (error) {
+          searchError = error;
+          if (!String(error.message).includes("HTTP 422")) throw error;
+        }
+      }
+      if (!ranked.length && searchError && searchQueries.length === 1) throw searchError;
 
       if (!ranked.length) {
         errors.push({ phoneId: item.phoneId, reason: "no-confident-product-match" });
         continue;
       }
 
+      if (ranked.length > 1 && ranked[0].score - ranked[1].score < 0.08) {
+        errors.push({ phoneId: item.phoneId, reason: "ambiguous-product-match" });
+        continue;
+      }
       const selected = ranked[0].product;
       const productId = selected.id ?? selected.product_id;
       if (productId === undefined || productId === null) {
