@@ -68,6 +68,7 @@ function collectVariantLabels(value, output = [], depth = 0) {
 }
 
 export function offerMatchesVariant(offer, product, variant) {
+  if (offer?.is_multi_variant === true) return false;
   const ramTarget = Number(variant?.ramGb);
   const storageTarget = Number(variant?.storageGb);
   if (!Number.isFinite(ramTarget) || !Number.isFinite(storageTarget)) return false;
