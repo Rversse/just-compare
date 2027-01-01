@@ -14,7 +14,9 @@ const FAMILIAR_BRANDS = new Set([
 const state = {
   data: null, selected: [], query: "", searchOpen: false, differencesOnly: false,
   detailPending: new Set(), catalogError: "",
-  providerRegistry: null, priceData: { status: "not-configured", observations: [] }
+  providerRegistry: null,
+  priceData: { status: "not-configured", observations: [] },
+  benchmarkData: { status: "not-configured", observations: [] }
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -59,6 +61,19 @@ async function loadPriceSnapshot() {
   } catch (error) {
     console.info("Snapshot harga Indonesia belum tersedia.", error);
     state.priceData = { status: "not-configured", observations: [] };
+  }
+}
+
+async function loadBenchmarkSnapshot() {
+  try {
+    const response = await fetch("./data/benchmarks.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    if (!Array.isArray(data.observations)) throw new Error("Format benchmark tidak valid.");
+    state.benchmarkData = data;
+  } catch (error) {
+    console.info("Snapshot benchmark mentah belum tersedia.", error);
+    state.benchmarkData = { status: "not-configured", observations: [] };
   }
 }
 
@@ -314,6 +329,22 @@ function getPriceObservation(phoneId) {
   return state.priceData?.observations?.find(item => item.phoneId === phoneId) || null;
 }
 
+const BENCHMARK_FIELD_MAP = {
+  antutu: ["antutu"],
+  geekbench_single: ["geekbench6-single", "geekbench6_single", "geekbench-single"],
+  geekbench_multi: ["geekbench6-multi", "geekbench6_multi", "geekbench-multi"],
+  "3dmark": ["3dmark", "3dmark-wild-life", "3dmark-wildlife"]
+};
+
+function getBenchmarkObservation(phoneId, itemId) {
+  const allowed = BENCHMARK_FIELD_MAP[itemId] || [];
+  if (!allowed.length) return null;
+  return (state.benchmarkData?.observations || [])
+    .filter(item => item.phoneId === phoneId && allowed.includes(String(item.benchmark).toLowerCase()))
+    .filter(item => Number.isFinite(item.score) && item.suiteVersion && item.platform && item.unit)
+    .sort((a,b) => Date.parse(b.observedAt || "") - Date.parse(a.observedAt || ""))[0] || null;
+}
+
 function formatIDR(value) {
   return new Intl.NumberFormat("id-ID", {
     style: "currency", currency: "IDR", maximumFractionDigits: 0
@@ -328,7 +359,21 @@ function getValue(phone, categoryId, itemId) {
         display: `Mulai ${formatIDR(observation.minPrice)}`,
         numeric: observation.minPrice,
         source: "dprice",
-        checkedAt: observation.observedAt || "-"
+        checkedAt: observation.observedAt || "-",
+        comparisonGroup: "IDR:new"
+      };
+    }
+  }
+  if (categoryId === "benchmark") {
+    const observation = getBenchmarkObservation(phone.id, itemId);
+    if (observation) {
+      return {
+        display: `${Number(observation.score).toLocaleString("id-ID")} ${observation.unit || ""} · ${observation.suiteVersion}`,
+        numeric: observation.score,
+        source: observation.provider || "benchmark",
+        checkedAt: observation.observedAt || "-",
+        sourceUrl: observation.sourceUrl || "",
+        comparisonGroup: [observation.benchmark, observation.suiteVersion, observation.platform, observation.unit].join(":")
       };
     }
   }
@@ -357,6 +402,8 @@ function findBestIndexes(values, better) {
   const metrics = values.map(getMetric);
   const available = metrics.map((number, index) => ({number, index})).filter(item => item.number !== null);
   if (available.length < 2) return [];
+  const groups = [...new Set(available.map(item => values[item.index]?.comparisonGroup).filter(Boolean))];
+  if (groups.length > 1) return [];
   const bestValue = better === "higher"
     ? Math.max(...available.map(item => item.number))
     : Math.min(...available.map(item => item.number));
@@ -441,9 +488,18 @@ function renderTable() {
       const values = phones.map(phone => getValue(phone, category.id, item.id));
       if (state.differencesOnly && !isDifferent(values)) return "";
       const best = findBestIndexes(values, item.better);
-      const cells = values.map((value, index) =>
-        `<td class="${best.includes(index) ? "best-cell" : ""}">${escapeHtml(displayValue(value))}</td>`
-      ).join("");
+      const cells = values.map((value, index) => {
+        const phone = phones[index];
+        const source = value?.source === "dprice"
+          ? { name: "DPrice", checkedAt: value.checkedAt || "-", sourceUrl: "https://dprice.id/" }
+          : value?.source
+            ? { name: value.source, checkedAt: value.checkedAt || "-", sourceUrl: value.sourceUrl || "" }
+            : phone.fieldSources?.[`${category.id}.${item.id}`];
+        const note = source
+          ? `<small class="cell-source-note">${escapeHtml(source.name || source.providerId || "Sumber")}${source.checkedAt && source.checkedAt !== "-" ? ` · ${escapeHtml(String(source.checkedAt).slice(0,10))}` : ""}</small>`
+          : "";
+        return `<td class="${best.includes(index) ? "best-cell" : ""}"><span class="cell-value">${escapeHtml(displayValue(value))}</span>${note}</td>`;
+      }).join("");
       return `<tr><th scope="row" class="label-col">${escapeHtml(item.label)}</th>${cells}</tr>`;
     }).join("");
     if (rows) body += `<tr class="category-row"><th class="label-col" scope="colgroup">${escapeHtml(category.name)}</th><th colspan="${phones.length}"></th></tr>${rows}`;
@@ -560,7 +616,7 @@ async function init() {
   bindEvents();
   try {
     state.data = await loadPhoneData();
-    await Promise.all([loadProviderRegistry(), loadPriceSnapshot()]);
+    await Promise.all([loadProviderRegistry(), loadPriceSnapshot(), loadBenchmarkSnapshot()]);
     $("#catalogStatus").textContent = "Data contoh lokal siap. Memuat snapshot katalog…";
     // Render data lokal tanpa menyentuh query URL, karena URL mungkin berisi slug
     // dari katalog jarak jauh yang belum selesai dimuat.
@@ -579,7 +635,7 @@ async function init() {
 
     restoreFromUrl();
     render();
-    window.__komparasiApp = { state, render, addPhone, removePhone, selectedPhones, mapRemoteSpecs };
+    window.__komparasiApp = { state, render, addPhone, removePhone, selectedPhones, mapRemoteSpecs, getPriceObservation, getBenchmarkObservation, formatIDR };
     if (typeof window.initExtendedFeatures === "function") window.initExtendedFeatures();
   } catch (error) {
     console.error(error);
