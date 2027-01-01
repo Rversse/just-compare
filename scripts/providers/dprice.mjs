@@ -69,6 +69,25 @@ function safeOutPath(value, listingId) {
   return value === expected ? "https://dprice.id" + expected : "";
 }
 
+export function appendPriceHistory(previous, observation) {
+  const history = Array.isArray(previous?.history) ? [...previous.history] : [];
+  const point = {
+    date: String(observation.observedAt || "").slice(0, 10),
+    observedAt: observation.observedAt,
+    minPrice: observation.minPrice,
+    maxPrice: observation.maxPrice,
+    offerCount: observation.offerCount
+  };
+  if (!point.date || !Number.isFinite(point.minPrice) || point.minPrice <= 0) {
+    throw new Error("Titik riwayat harga tidak valid.");
+  }
+  const existing = history.findIndex(item => item.date === point.date);
+  if (existing >= 0) history[existing] = point;
+  else history.push(point);
+  history.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  return history.slice(-52);
+}
+
 export async function refreshDPrice() {
   const apiKey = process.env.DPRICE_API_KEY;
   const watchlist = JSON.parse(await readFile(WATCHLIST_PATH, "utf8"));
@@ -173,21 +192,8 @@ export async function refreshDPrice() {
       observation.sourceUrl = "https://dprice.id";
       observation.note = "Penawaran baru; harga dan stok dapat berubah di marketplace.";
 
-      // Riwayat lokal: satu titik per hari agar refresh manual tidak menggandakan observasi.
-      const prior = oldByPhone.get(item.phoneId);
-      const history = Array.isArray(prior?.history) ? [...prior.history] : [];
-      const historyPoint = {
-        date: observedAt.slice(0, 10),
-        observedAt,
-        minPrice: observation.minPrice,
-        maxPrice: observation.maxPrice,
-        offerCount: observation.offerCount
-      };
-      const sameDayIndex = history.findIndex(point => point.date === historyPoint.date);
-      if (sameDayIndex >= 0) history[sameDayIndex] = historyPoint;
-      else history.push(historyPoint);
-      history.sort((a, b) => String(a.date).localeCompare(String(b.date)));
-      observation.history = history.slice(-52);
+      // Satu titik per hari agar refresh manual tidak menggandakan observasi.
+      observation.history = appendPriceHistory(oldByPhone.get(item.phoneId), observation);
       nextByPhone.set(item.phoneId, observation);
     } catch (error) {
       errors.push({ phoneId: item.phoneId, reason: error.message });
