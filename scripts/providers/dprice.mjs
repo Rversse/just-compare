@@ -77,6 +77,8 @@ export function offerMatchesVariant(offer, product, variant) {
   const storagePattern = /^(storage|storage_gb|storageGb|rom_gb|romGb|capacity_gb|storage_capacity)$/i;
   const ram = findNumericAttribute(offer, ramPattern) ?? findNumericAttribute(product, ramPattern);
   const storage = findNumericAttribute(offer, storagePattern) ?? findNumericAttribute(product, storagePattern);
+  if (ram !== null && ram !== ramTarget) return false;
+  if (storage !== null && storage !== storageTarget) return false;
   if (ram === ramTarget && storage === storageTarget) return true;
 
   // Fallback only when an explicit variant label/name contains both capacities.
