@@ -935,7 +935,24 @@ document.addEventListener("DOMContentLoaded", init);
   }
   function copyDetail() {
     if(!selectedDetailPhone)return;const lines=[selectedDetailPhone.name,"Merek: "+selectedDetailPhone.brand,"Harga Indonesia: -"];
-    if(selectedDetail){const mapped={...selectedDetailPhone,specs:{}};app.mapRemoteSpecs(selectedDetail,mapped);app.state.data.categories.forEach(c=>{lines.push("","["+c.name+"]");c.items.forEach(i=>lines.push(i.label+": "+(mapped.specs?.[c.id]?.[i.id]?.display||"-")));});lines.push("","Sumber: "+((selectedDetail.source_urls||[]).join(", ")||"-"));}
+    if(selectedDetail){
+      const mapped={...selectedDetailPhone,specs:{}};
+      app.mapRemoteSpecs(selectedDetail,mapped);
+      app.state.data.categories.forEach(c=>{
+        lines.push("","["+c.name+"]");
+        c.items.forEach(i=>{
+          const price=(c.id==="umum"&&i.id==="price")?app.getPriceObservation(selectedDetailPhone.id):null;
+          const value=price?"Mulai "+app.formatIDR(price.minPrice):(mapped.specs?.[c.id]?.[i.id]?.display||"-");
+          lines.push(i.label+": "+value);
+        });
+      });
+      const rawBenchmarks=(app.state.benchmarkData?.observations||[]).filter(item=>item.phoneId===selectedDetailPhone.id);
+      if(rawBenchmarks.length){
+        lines.push("","[Benchmark mentah]");
+        rawBenchmarks.forEach(item=>lines.push(item.benchmark+" "+item.suiteVersion+": "+item.score+" "+item.unit+" · "+item.platform+" · "+item.observedAt));
+      }
+      lines.push("","Sumber: "+((selectedDetail.source_urls||[]).join(", ")||"-"));
+    }
     else app.state.data.categories.forEach(c=>{lines.push("","["+c.name+"]");c.items.forEach(i=>lines.push(i.label+": "+(selectedDetailPhone.specs?.[c.id]?.[i.id]?.display||"-")));});
     copyText(lines.join("\n"),"Spesifikasi HP disalin.");
   }
@@ -961,7 +978,13 @@ document.addEventListener("DOMContentLoaded", init);
     const ranked=recommendationPool().map(phone=>({phone,score:typeof phone.score?.[pair[0]]==="number"?phone.score[pair[0]]:null,price:app.getPriceObservation(phone.id)}))
       .filter(x=>x.score!==null&&(!budget||(x.price&&x.price.minPrice<=budget)))
       .sort((a,b)=>b.score-a.score).slice(0,12);
-    if(!ranked.length){$("#recommendationStatus").textContent="Belum ada "+pair[1].toLowerCase()+" yang tersedia pada kandidat terbatas ini. Skor kosong tidak diestimasi.";$("#recommendationResults").innerHTML="";return;}
+    if(!ranked.length){
+      $("#recommendationStatus").textContent=budget
+        ? "Tidak ada kandidat yang sekaligus memiliki "+pair[1].toLowerCase()+" dan observasi harga IDR di bawah "+app.formatIDR(budget)+". Harga tanpa sumber tidak dimasukkan."
+        : "Belum ada "+pair[1].toLowerCase()+" yang tersedia pada kandidat terbatas ini. Skor kosong tidak diestimasi.";
+      $("#recommendationResults").innerHTML="";
+      return;
+    }
     $("#recommendationStatus").textContent="Menampilkan "+ranked.length+" kandidat dengan "+pair[1].toLowerCase()+" terpublikasi. Ini bukan peringkat seluruh katalog.";
     $("#recommendationResults").innerHTML=ranked.map(({phone,score,price})=>'<article class="device-card recommendation-card"><div class="device-card-top"><span class="device-brand">'+safeText(phone.brand)+'</span><span class="score-badge">'+score.toFixed(1)+' / 100</span></div><h3>'+safeText(phone.name)+'</h3><p class="device-subtitle">'+(phone.releaseYear||"-")+" · "+safeText(phone.variantLabel||"Varian tidak dicantumkan")+'</p><p class="device-spec-preview">'+pair[1]+' dari TechAPI</p>'+(price?'<p class="device-price">Mulai '+safeText(app.formatIDR(price.minPrice))+'</p>':'')+'<div class="device-card-actions"><button class="secondary-button" type="button" data-open-detail="'+safeText(phone.id)+'">Lihat detail</button><button class="primary-button" type="button" data-feature-compare="'+safeText(phone.id)+'">Bandingkan</button></div></article>').join("");
   }
