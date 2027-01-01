@@ -24,10 +24,12 @@ Jika endpoint TechAPI tidak tersedia, contoh lokal tetap dapat digunakan. Katalo
 - Menampilkan model dasar saja; varian penyimpanan/RAM yang duplikat tidak memenuhi daftar pencarian.
 - Maksimal dua belas saran ditampilkan per pencarian, diurutkan berdasarkan kecocokan nama dan tahun rilis.
 - Maksimal tiga perangkat dipilih untuk perbandingan bersamaan.
-- Halaman katalog dengan filter merek, tahun, RAM minimal, dan pencarian chipset.
-- Halaman detail smartphone dengan sumber, tanggal pembaruan, skor kategori, gambar berlisensi bila tersedia, dan pilihan varian yang tercantum di indeks.
+- Halaman katalog dengan filter merek, tahun, RAM minimal, chipset, serta rentang harga Indonesia ketika snapshot IDR tersedia.
+- Halaman detail smartphone dengan sumber per-field, tanggal pembaruan, skor kategori, gambar berlisensi bila tersedia, pemilih varian, harga toko Indonesia, dan riwayat snapshot harga mingguan jika tersedia.
 - Favorit dan riwayat dilihat disimpan di localStorage per browser.
-- Rekomendasi berdasarkan skor kategori TechAPI pada kandidat terbatas; bukan peringkat seluruh katalog atau benchmark independen.
+- Rekomendasi berdasarkan skor kategori TechAPI pada kandidat terbatas, dengan filter anggaran ketika data harga IDR tersedia; bukan peringkat seluruh katalog atau benchmark independen.
+- Snapshot benchmark mentah hanya ditampilkan jika metadata suite/version, platform, unit, tanggal, dan sumber lengkap; skor kategori TechAPI tidak dianggap sebagai AnTuTu/Geekbench/3DMark.
+- Tabel komparasi menampilkan sumber dan tanggal per-field; highlight benchmark ditekan jika suite/version/platform/unit tidak sebanding.
 - Ekspor komparasi melalui dialog cetak browser (pilih Save as PDF) dan salin tabel/spesifikasi ke clipboard.
 - Detail perangkat dimuat saat dipilih, bukan memuat semua detail sekaligus.
 - Tabel berdampingan, header dan label spesifikasi sticky, serta filter tampilkan yang berbeda saja.
@@ -36,7 +38,7 @@ Jika endpoint TechAPI tidak tersedia, contoh lokal tetap dapat digunakan. Katalo
 - Dark/light mode disimpan di localStorage.
 - Status verifikasi, sumber dan tanggal pembaruan data ditampilkan pada header perangkat.
 - Nilai yang tidak tersedia ditampilkan sebagai tanda strip (-).
-- Harga MSRP USD dari provider tidak diubah menjadi harga pasar Indonesia. Harga lokal dan status garansi resmi tetap - tanpa sumber lokal yang sesuai.
+- Harga MSRP USD dari provider tidak diubah menjadi harga pasar Indonesia. Filter harga dan riwayat hanya aktif untuk observasi IDR yang bersumber; harga yang belum ada tetap `-`. Status garansi resmi tetap `-` tanpa sumber lokal yang sesuai.
 
 ## Provider katalog
 
@@ -104,6 +106,7 @@ Dokumentasi provider: [TechAPI](https://github.com/GetTechAPI/TechAPI), [DPrice 
 3. Jalankan workflow **Refresh Indonesia smartphone prices** secara manual atau tunggu jadwal mingguan.
 4. Workflow mengambil listing baru, melewati penawaran yang ditandai anomali oleh provider, menyimpan snapshot IDR, lalu membuka PR. Workflow tidak pernah commit langsung ke `main`.
 5. Maksimal 80 item watchlist per siklus (maksimal 160 request normal). Nilai harga adalah observasi listing, bukan harga checkout final.
+6. Setiap refresh menambahkan satu titik riwayat per hari untuk masing-masing model (refresh manual pada hari yang sama mengganti titik hari itu), dibatasi maksimal 52 titik. Grafik di halaman detail adalah riwayat snapshot mingguan KomparasiHP, bukan histori listing penuh dari DPrice.
 
 API key hanya dipakai di GitHub Actions Secret. Jangan mengirim atau menaruhnya di `app.js`, `index.html`, `phones.json`, maupun file hasil build. Jika secret belum diatur atau watchlist kosong, refresh harga dilewati tanpa gagal.
 
@@ -114,7 +117,7 @@ Workflow **Refresh smartphone catalog snapshot** berjalan mingguan dan dapat dij
 ### Benchmark dan konflik antar-sumber
 
 - Jangan menganggap skor kategori TechAPI sebagai AnTuTu, Geekbench, atau 3DMark.
-- Benchmark mentah baru boleh masuk jika suite/version, platform, model/varian, score/unit, tanggal, dan source URL diketahui.
+- Benchmark mentah baru boleh masuk jika suite/version, platform, model/varian, score/unit, tanggal, dan source URL diketahui. Highlight hanya aktif saat kelompok pengujian yang dibandingkan identik.
 - Harga hanya dibandingkan jika sama-sama IDR, kondisi barang sama, dan varian memori/region sesuai.
 - Nilai sumber berbeda disimpan sebagai kandidat; sumber terverifikasi tidak ditimpa sumber yang belum diverifikasi.
 - Harga USD global tidak dikonversi menjadi harga pasar Indonesia.
@@ -161,7 +164,24 @@ Pengaturan Pages tidak diubah oleh PR ini. Workflow validasi juga tidak melakuka
 just-compare/
 ├── .github/
 │   └── workflows/
-│       └── validate.yml
+│       ├── validate.yml
+│       ├── update-catalog.yml
+│       └── refresh-prices.yml
+├── data/
+│   ├── providers.json
+│   ├── source-policy.json
+│   ├── catalog-index.json
+│   ├── prices.json
+│   ├── price-watchlist.json
+│   └── benchmarks.json
+├── scripts/
+│   ├── lib/normalizer.mjs
+│   ├── providers/techapi.mjs
+│   ├── providers/dprice.mjs
+│   ├── build-catalog.mjs
+│   ├── refresh-prices.mjs
+│   └── test-data-engine.mjs
+├── THIRD_PARTY_NOTICES.md
 ├── .nojekyll
 ├── index.html
 ├── styles.css
@@ -202,7 +222,9 @@ Tiga perangkat contoh dari gambar referensi tetap berstatus **unverified**. Nila
 - Favorit dan riwayat hanya tersimpan pada browser/perangkat yang dipakai. Tidak ada akun atau sinkronisasi lintas perangkat.
 - Rekomendasi mengambil skor TechAPI untuk kandidat yang dibatasi pada model terbaru dan model dengan RAM/baterai tinggi; skor kosong tidak dibuat. Skor performa bukan FPS game dan tidak menggantikan pengujian independen.
 - Ekspor PDF menggunakan fitur Print browser. Tata letak print disederhanakan ke tabel komparasi; pengguna memilih "Save as PDF" pada dialog cetak.
-- Filter harga Indonesia sengaja belum diaktifkan karena provider saat ini memberi MSRP global USD, bukan feed harga IDR yang bersumber dan bertanggal. Notifikasi perubahan harga, histori harga, login, sinkronisasi favorit, dan admin panel membutuhkan backend/database serta sumber harga yang layak.
+- Filter harga IDR, batas anggaran rekomendasi, dan panel harga di detail menjadi aktif jika snapshot DPrice memiliki observasi untuk perangkat tersebut. Tanpa API key dan watchlist, status harga tetap belum tersedia.
+- Riwayat pada grafik adalah snapshot mingguan yang dikumpulkan workflow KomparasiHP, maksimum 52 titik. Ini tidak sama dengan seluruh histori listing DPrice.
+- Login, sinkronisasi favorit antarperangkat, dan admin panel tetap memerlukan backend/database.
 - Variasi RAM/storage ditampilkan jika dicantumkan oleh indeks. Varian region/jaringan tidak dijanjikan bila metadata sumber tidak menyediakannya.
 
 ## Aturan kualitas data
