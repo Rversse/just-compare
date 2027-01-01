@@ -23,7 +23,7 @@ export function normalizePriceSearchName(name, brand) {
   let value = String(name || "").trim();
   value = value.split("/")[0].split("(")[0];
   value = value
-    .replace(/\b\d{2,4}\s*(?:gb|tb)\\b/gi, " ")
+    .replace(/\b\d{2,4}\s*(?:gb|tb)\b/gi, " ")
     .replace(/\b(?:dual\s*sim|td-lte|lte|cn|global|india|europe|usa|5g\s*nr)\\b/gi, " ")
     .replace(/\b[A-Z]{2,5}-[A-Z0-9-]{2,}\\b/g, " ")
     .replace(/\s+/g, " ")
