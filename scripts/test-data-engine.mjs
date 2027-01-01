@@ -44,16 +44,15 @@ assert.throws(() => normalizePriceObservation({
 }), /IDR/);
 
 
-const historical = [];
+let historyRecord = { history: [] };
 for (let day = 1; day <= 53; day++) {
-  const observedAt = `2026-01-${String(day).padStart(2,"0")}T00:00:00.000Z`;
-  historical.push({ history: historical.length ? historical[historical.length-1].history : [] });
-  historical[historical.length-1].history = appendPriceHistory(
-    historical[historical.length-1],
+  const observedAt = new Date(Date.UTC(2026, 0, day)).toISOString();
+  historyRecord.history = appendPriceHistory(
+    historyRecord,
     { observedAt, minPrice: 1000000 + day, maxPrice: 1100000 + day, offerCount: 2 }
   );
 }
-assert.equal(historical[historical.length-1].history.length, 52, "price history must be bounded to 52 daily points");
+assert.equal(historyRecord.history.length, 52, "price history must be bounded to 52 daily points");
 const sameDay = appendPriceHistory(
   { history: [{ date:"2026-12-31", observedAt:"2026-12-31T00:00:00.000Z", minPrice:12000000, maxPrice:13000000, offerCount:2 }] },
   { observedAt:"2026-12-31T09:00:00.000Z", minPrice:11900000, maxPrice:12900000, offerCount:3 }
