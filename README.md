@@ -1,116 +1,126 @@
 # KomparasiHP
 
-Website perbandingan spesifikasi smartphone berbasis HTML, CSS, dan JavaScript biasa. Tidak memakai framework atau dependency eksternal.
+Website komparasi spesifikasi smartphone bergaya tabel berdampingan. Frontend menggunakan HTML, CSS, dan JavaScript biasa. Tidak memakai framework, bundler, build step, atau dependency eksternal.
+
+## Target deployment dan biaya
+
+- GitHub Pages menjadi target uji/deploy statis; gunakan branch `main` dan folder `/(root)`.
+- Tidak ada deployment ke Vercel dari repository ini.
+- Katalog publik tahap awal tidak membutuhkan backend maupun API key.
+- `phones.json` menyimpan kategori dan tiga contoh lokal dari gambar referensi.
+- Katalog eksternal dibaca langsung dari static JSON TechAPI (GitHub Pages).
+
+Jika endpoint TechAPI tidak tersedia, contoh lokal tetap dapat digunakan. Katalog TechAPI adalah subset kurasi, bukan database lengkap seluruh HP.
+
+## Fitur
+
+- Pencarian katalog smartphone lintas merek dan model.
+- Maksimal tiga perangkat dipilih untuk perbandingan bersamaan.
+- Detail perangkat dimuat saat dipilih, bukan memuat semua detail sekaligus.
+- Tabel berdampingan, header dan label spesifikasi sticky, serta filter tampilkan yang berbeda saja.
+- Highlight hanya pada nilai numerik yang bisa dibandingkan dengan satuan sebanding.
+- URL berbagi menggunakan parameter `?hp=slug-a,slug-b,slug-c`.
+- Dark/light mode disimpan di localStorage.
+- Status verifikasi, sumber dan tanggal pembaruan data ditampilkan pada header perangkat.
+- Nilai yang tidak tersedia ditampilkan sebagai tanda strip (-).
+- Harga MSRP USD dari provider tidak diubah menjadi harga pasar Indonesia. Harga lokal dan status garansi resmi tetap - tanpa sumber lokal yang sesuai.
+
+## Provider katalog
+
+Indeks dan detail diambil dari static JSON berikut:
+
+- https://gettechapi.github.io/TechAPI/v1/smartphones/search.json
+- https://gettechapi.github.io/TechAPI/v1/smartphones/<slug>/index.json
+
+File search berisi properti `fields` dan `rows`. Kode mencari posisi kolom berdasarkan nama di `fields`, bukan mengunci posisi kolom. Satu indeks katalog dimuat untuk pencarian; detail hanya dimuat ketika perangkat dipilih, maksimal tiga.
+
+Dokumentasi upstream melaporkan 97.881 record varian smartphone (43.325 produk) dan 27% record terverifikasi pada snapshot dataset yang didokumentasikan. Cakupan dapat berubah dan bukan daftar lengkap semua model. Field yang kosong tetap ditampilkan sebagai -.
+
+### Lisensi dan atribusi
+
+Dataset TechAPI berlisensi **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)**. Atribusi yang dipakai di website:
+
+> Data from TechAPI (https://github.com/GetTechAPI/TechAPI), CC BY-SA 4.0
+
+Redistribusi dataset turunan wajib mengikuti ketentuan ShareAlike. Lisensi kode website dan lisensi dataset adalah dua hal terpisah. Periksa lisensi sumber sebelum menyalin atau membundel data ke repository ini.
+
+- Repository: https://github.com/GetTechAPI/TechAPI
+- Static API: https://gettechapi.github.io/TechAPI/
+- Lisensi data: https://github.com/GetTechAPI/TechAPI/blob/develop/data/LICENSE.md
 
 ## Menjalankan lokal
 
-Karena browser membatasi `fetch()` dari URL `file://`, jalankan melalui server statis dari folder proyek:
+Jalankan server statis karena fetch tidak bekerja normal dari skema file://.
 
 ```bash
 python -m http.server 8000
 ```
 
-Buka `http://localhost:8000`.
+Buka http://localhost:8000.
 
-## File
+## GitHub Pages
 
-- `index.html` — struktur halaman dan elemen UI.
-- `styles.css` — dark/light theme, tabel sticky, responsivitas.
-- `app.js` — pencarian, pilihan maksimal 3 HP, tabel, filter beda saja, highlight nilai terbaik, URL share, tema.
-- `phones.json` — sumber data perangkat dan skema kategori.
+1. Buka **Settings → Pages** di repository.
+2. Di **Build and deployment**, pilih **Deploy from a branch**.
+3. Pilih branch `main`, folder `/(root)`, lalu Save.
+4. Tunggu GitHub menyelesaikan publish dan buka URL Pages repository.
 
-## Skema `phones.json`
+Pengaturan Pages tidak diubah oleh PR ini. Workflow validasi juga tidak melakukan deployment.
+
+## Struktur
+
+```text
+just-compare/
+├── .github/
+│   └── workflows/
+│       └── validate.yml
+├── .nojekyll
+├── index.html
+├── styles.css
+├── app.js
+├── phones.json
+└── README.md
+```
+
+## Skema phones.json
+
+- `schemaVersion`: versi skema data lokal.
+- `categories[]`: kelompok spesifikasi. Setiap kategori berisi `id`, `name`, dan `items[]`.
+- `items[].id`: kunci data di setiap perangkat.
+- `items[].label`: label baris tabel.
+- `items[].better`: arah metrik untuk highlight, hanya `higher` atau `lower` jika memang bermakna.
+- `phones[]`: contoh lokal atau override perangkat.
+- `source.name`, `source.url` / `source.urls`, `source.checkedAt`, `source.status`: metadata asal dan pemeriksaan data.
+- `specs`: objek yang menggunakan ID kategori dan ID item; tiap nilai berbentuk `{ "display": "...", "numeric": 123 }`. Properti numeric opsional.
+
+Contoh bentuk satu nilai:
 
 ```json
 {
-  "schemaVersion": 1,
-  "currency": "IDR",
-  "categories": [
-    {
-      "id": "battery",
-      "name": "Baterai",
-      "items": [
-        {
-          "id": "capacity",
-          "label": "Kapasitas",
-          "metric": "capacity",
-          "better": "higher"
-        }
-      ]
+  "battery": {
+    "capacity": {
+      "display": "5000 mAh",
+      "numeric": 5000
     }
-  ],
-  "phones": [
-    {
-      "id": "contoh-hp",
-      "name": "Contoh HP",
-      "brand": "Merek",
-      "source": {
-        "name": "Nama sumber",
-        "url": "https://contoh.invalid",
-        "checkedAt": "2027-01-01",
-        "status": "verified",
-        "note": "Catatan sumber"
-      },
-      "specs": {
-        "battery": {
-          "capacity": {
-            "display": "5000 mAh",
-            "numeric": 5000
-          }
-        }
-      }
-    }
-  ]
+  }
 }
 ```
 
-### Aturan pengisian data
+Tiga perangkat contoh dari gambar referensi tetap berstatus **unverified**. Nilainya tidak boleh dianggap spek atau harga resmi.
 
-- `display`: teks yang ditampilkan di tabel. Isi `"-"` bila tidak diketahui.
-- `numeric`: angka opsional untuk perbandingan otomatis. Isi hanya jika angka tersebut benar-benar diketahui dan satuannya sebanding antarmodel.
-- `better`: `higher` atau `lower`. Dipakai untuk menentukan nilai terbaik pada baris numerik. Jangan gunakan untuk spesifikasi yang tidak punya arah "lebih baik" universal.
-- `source.status`: gunakan `verified` untuk data yang sudah diverifikasi; `unverified` untuk data yang belum diverifikasi.
-- `source.checkedAt`: tanggal pemeriksaan data format `YYYY-MM-DD`.
-- `source.url`: URL sumber spesifik jika tersedia; boleh string kosong bila tidak ada.
-- Semua data tiap HP berada di `specs` dan dikelompokkan menggunakan ID kategori serta item.
+## Aturan kualitas data
 
-## Logika highlight
+- Jangan mengisi nilai berdasarkan tebakan. Gunakan - bila tidak diketahui.
+- `msrp_usd` bukan harga Indonesia dan tidak digunakan untuk menghitung harga Rupiah.
+- Status resmi Indonesia, TKDN, garansi distributor, PWM, video, focal length, autofocus, UFS, benchmark mentah, dan informasi lain yang tidak disediakan sumber akan tetap -.
+- Status `verified` mengikuti metadata record TechAPI. Tanggal `updated_at` ditampilkan sebagai tanggal pembaruan dataset, bukan klaim bahwa semua field diperiksa pada tanggal tersebut.
+- Highlight muncul saat sedikitnya dua perangkat memiliki angka valid di metrik yang sama. Highlight tidak menilai kualitas perangkat secara keseluruhan.
+- Jangan scraping GSMArena.
 
-Highlight hanya aktif jika:
-1. item mempunyai properti `better`;
-2. minimal dua perangkat memiliki nilai `numeric` valid;
-3. nilai dibandingkan pada metrik dan satuan yang sama.
+## Validasi otomatis
 
-Aplikasi tidak menganggap nilai `"-"` sebagai nol. Untuk skor benchmark, durasi baterai, refresh rate, kapasitas, dan charging, pastikan metode pengukuran setara sebelum menambahkan angka.
+GitHub Actions menjalankan pemeriksaan sintaks JavaScript, JSON, record lokal, dan keberadaan file frontend. Tidak ada dependency install, deployment Vercel, atau deployment GitHub Pages di workflow validasi.
 
-## URL yang bisa dibagikan
+## Migrasi ke API sendiri
 
-Contoh:
-
-`/?hp=vivo-x500-pro-max,poco-f9-ultra`
-
-ID perangkat diambil dari `phones.json`. Maksimal tiga ID valid yang dipulihkan dari URL.
-
-## Migrasi ke API
-
-Saat ini `app.js` membaca `phones.json` melalui fungsi `loadPhoneData()`. Ketika API siap, ubah fungsi tersebut menjadi `fetch("/api/phones")` dan pertahankan bentuk JSON respons agar renderer tetap sama.
-
-Jika API memerlukan API key:
-- simpan key hanya di environment variable server;
-- browser memanggil endpoint backend milik aplikasi;
-- backend yang berkomunikasi dengan penyedia data;
-- jangan menaruh key di `app.js`, HTML, atau `phones.json`.
-
-Contoh bentuk fungsi pengganti:
-
-```js
-async function loadPhoneData() {
-  const response = await fetch("/api/phones");
-  if (!response.ok) throw new Error("Gagal memuat data API.");
-  return response.json();
-}
-```
-
-## Catatan data contoh
-
-Tiga perangkat awal dan nilai yang terisi berasal dari gambar referensi pengguna. Informasi tersebut belum diverifikasi secara independen. Seluruh spesifikasi lain yang tidak terlihat pada gambar sengaja diisi `"-"`. Jangan menganggap nama model atau nilai contoh sebagai produk/konfigurasi resmi sebelum diverifikasi dari sumber yang sah.
+Provider eksternal dikapsulkan dalam fungsi `loadRemoteCatalog()` dan `ensureSelectedDetails()` di `app.js`. Jika kelak dibutuhkan backend, fungsi tersebut dapat diarahkan ke endpoint milik sendiri. API key privat hanya boleh berada di environment variable server; jangan masukkan ke `app.js`, `index.html`, atau `phones.json`.
