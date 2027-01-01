@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "provider": "frankfurter",
+  "status": "not-configured",
+  "base": "USD",
+  "quote": "IDR",
+  "rate": null,
+  "date": null,
+  "fetchedAt": null,
+  "sourceUrl": "https://api.frankfurter.dev/v2/rate/usd/idr",
+  "note": "Kurs referensi untuk mengonversi MSRP global USD menjadi estimasi IDR. Bukan kurs transaksi bank atau harga pasar Indonesia."
+}
