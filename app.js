@@ -559,7 +559,7 @@ document.addEventListener("DOMContentLoaded", init);
     while(main.firstChild)compare.append(main.firstChild);
     main.append(compare);
     const nav=document.createElement("nav"); nav.className="main-nav"; nav.setAttribute("aria-label","Navigasi utama");
-    nav.innerHTML='<div class="main-nav-inner"><button type="button" class="nav-tab" data-feature-view="compare">Komparasi</button><button type="button" class="nav-tab" data-feature-view="explore">Jelajahi HP</button><button type="button" class="nav-tab" data-feature-view="recommendations">Rekomendasi</button><button type="button" class="nav-tab" data-feature-view="library">Favorit & riwayat</button></div>';
+    nav.innerHTML='<div class="main-nav-inner"><a class="nav-tab" href="?view=compare" data-feature-view="compare">Komparasi</a><a class="nav-tab" href="?view=explore" data-feature-view="explore">Jelajahi HP</a><a class="nav-tab" href="?view=recommendations" data-feature-view="recommendations">Rekomendasi</a><a class="nav-tab" href="?view=library" data-feature-view="library">Favorit & riwayat</a></div>';
     $(".topbar").insertAdjacentElement("afterend",nav);
     const explore=page("exploreView");
     explore.innerHTML='<div class="feature-heading"><div><p class="eyebrow">KATALOG SMARTPHONE</p><h1>Jelajahi HP</h1><p class="feature-muted">Saring model berdasarkan merek, tahun rilis, RAM, dan chipset.</p></div><span id="exploreCount" class="count-pill">Memuat katalog…</span></div><section class="panel filter-panel"><div class="filter-grid"><label>Nama model<input id="exploreQuery" type="search" placeholder="Cari nama HP…"></label><label>Merek<select id="filterBrand"><option value="">Semua merek</option></select></label><label>Tahun rilis<select id="filterYear"><option value="">Semua tahun</option></select></label><label>RAM minimal<select id="filterRam"><option value="">Semua RAM</option><option value="4">4 GB</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="12">12 GB</option><option value="16">16 GB</option></select></label><label>Chipset mengandung<input id="filterChipset" type="search" placeholder="Contoh: Snapdragon"></label><label>Harga Indonesia<input type="text" value="Belum tersedia" disabled aria-label="Filter harga Indonesia belum tersedia"></label></div><p class="field-note">Filter harga belum aktif karena katalog tidak menyediakan harga pasar Indonesia terstruktur. MSRP global USD tidak dikonversi menjadi harga Rupiah.</p><button id="resetFilters" class="secondary-button" type="button">Reset filter</button></section><div id="exploreResults" class="device-grid" aria-live="polite"></div><div class="load-more-wrap"><button id="loadMoreExplore" class="secondary-button" type="button">Muat lebih banyak</button></div>';
@@ -573,7 +573,15 @@ document.addEventListener("DOMContentLoaded", init);
     const actions=document.createElement("div"); actions.className="compare-actions";
     actions.innerHTML='<button id="copyCompare" class="secondary-button" type="button">Salin tabel</button><button id="exportCompare" class="primary-button" type="button">Ekspor PDF</button>';
     $(".compare-toolbar").append(actions);
-    nav.addEventListener("click",e=>{const b=e.target.closest("[data-feature-view]");if(b)navigate(b.dataset.featureView);});
+    // Delegasi pada document (capture) membuat tab tetap terjangkau meski ada lapisan visual di sekitar nav.
+    document.addEventListener("click",e=>{
+      const target=e.target instanceof Element ? e.target : e.target?.parentElement;
+      const link=target?.closest("a[data-feature-view]");
+      if(!link || !nav.contains(link)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      navigate(link.dataset.featureView);
+    },true);
     main.addEventListener("click",handleActions);
     $("#exploreQuery").addEventListener("input",()=>{explorePage=1;renderExplore();});
     ["filterBrand","filterYear","filterRam"].forEach(id=>$("#"+id).addEventListener("change",()=>{explorePage=1;renderExplore();}));
