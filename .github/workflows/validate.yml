@@ -25,8 +25,11 @@ jobs:
           node --check scripts/lib/normalizer.mjs
           node --check scripts/providers/techapi.mjs
           node --check scripts/providers/dprice.mjs
+          node --check scripts/providers/price-watchlist.mjs
+          node --check scripts/build-price-watchlist.mjs
           node --check scripts/build-catalog.mjs
           node --check scripts/refresh-prices.mjs
+          node --check scripts/refresh-exchange-rates.mjs
           node --check scripts/test-data-engine.mjs
       - name: Test multi-source normalizer
         run: node scripts/test-data-engine.mjs
@@ -40,6 +43,7 @@ jobs:
           const watchlist = JSON.parse(fs.readFileSync("data/price-watchlist.json", "utf8"));
           const catalog = JSON.parse(fs.readFileSync("data/catalog-index.json", "utf8"));
           const benchmarks = JSON.parse(fs.readFileSync("data/benchmarks.json", "utf8"));
+          const exchangeRates = JSON.parse(fs.readFileSync("data/exchange-rates.json", "utf8"));
           if (!Array.isArray(data.categories) || !Array.isArray(data.phones)) {
             throw new Error("phones.json must contain categories[] and phones[].");
           }
@@ -55,7 +59,11 @@ jobs:
             throw new Error("Provider registry must define TechAPI and optional DPrice.");
           }
           if (prices.currency !== "IDR" || !Array.isArray(prices.observations)) {
-            throw new Error("Price snapshot must contain IDR observations[].");
+            throw new Error("DPrice local-market snapshot must contain IDR observations[].");
+          }
+          if (exchangeRates.base !== "USD" || exchangeRates.quote !== "IDR" ||
+              (exchangeRates.rate !== null && (!Number.isFinite(exchangeRates.rate) || exchangeRates.rate <= 0))) {
+            throw new Error("Exchange-rate snapshot must define a valid USD/IDR rate or null before first refresh.");
           }
           for (const item of prices.observations) {
             if (item.currency !== "IDR" || !Number.isFinite(item.minPrice) || item.minPrice <= 0) {
@@ -97,6 +105,7 @@ jobs:
             "index.html", "styles.css", "features.css", "fluid.css", "app.js", "phones.json",
             "data/providers.json", "data/source-policy.json", "data/catalog-index.json",
             "data/prices.json", "data/price-watchlist.json", "data/benchmarks.json",
+            "data/exchange-rates.json",
             "THIRD_PARTY_NOTICES.md"
           ]) {
             if (!fs.existsSync(file)) throw new Error("Missing required file: " + file);

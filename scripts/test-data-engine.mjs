@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { normalizeSearchIndex } from "./providers/techapi.mjs";
 import { normalizePriceObservation, resolveField } from "./lib/normalizer.mjs";
 import { appendPriceHistory, offerMatchesVariant } from "./providers/dprice.mjs";
+import { buildAutomaticPriceWatchlist } from "./providers/price-watchlist.mjs";
 
 const index = {
   fields: ["slug","name","brand","year","base_model_slug","ram_gb","storage_options_gb","soc","battery_mah","display.size_inch","msrp_usd"],
@@ -18,6 +19,23 @@ assert.equal(normalized.rows.length, 2, "brand/year/model-name filter should pre
 assert.equal(normalized.fields[0], "slug");
 assert.equal(normalized.rows[0].length, normalized.fields.length);
 assert.equal(normalized.rows[1].length, normalized.fields.length);
+
+const automaticWatchlist = buildAutomaticPriceWatchlist({
+  fields: ["slug","name","brand","year","base_model_slug","ram_gb","storage_options_gb"],
+  rows: [
+    ["samsung-galaxy-s25","Samsung Galaxy S25","samsung",2025,"samsung-galaxy-s25",12,[256,512]],
+    ["samsung-galaxy-s25-8gb","Samsung Galaxy S25","samsung",2025,"samsung-galaxy-s25",8,[128]],
+    ["apple-iphone-17","iPhone 17","apple",2025,"apple-iphone-17",8,[256,512]],
+    ["old-model","Old model","samsung",2017,"old-model",4,[64]],
+    ["no-variant","No variant metadata","google",2025,"no-variant",null,[]]
+  ]
+});
+assert.equal(automaticWatchlist.length, 2, "watchlist must select one exact base-model variant per eligible model");
+assert.equal(automaticWatchlist[0].phoneId, "apple-iphone-17", "newer models should be prioritized");
+assert.deepEqual(automaticWatchlist[0].variant, { ramGb:8, storageGb:256, label:"8 GB RAM / 256 GB" });
+assert.equal(automaticWatchlist[1].phoneId, "samsung-galaxy-s25");
+assert.equal(automaticWatchlist[1].variant.ramGb,12, "must use the base model record, not a duplicated variant slug");
+assert.equal(automaticWatchlist[1].variant.storageGb,256, "must choose a concrete storage option");
 
 const resolved = resolveField([
   { value: "AMOLED", source: { providerId:"techapi", checkedAt:"2026-10-01", verificationStatus:"unverified", priority:80 } },
@@ -39,9 +57,23 @@ const price = normalizePriceObservation({
 });
 assert.equal(price.currency, "IDR");
 assert.equal(price.minPrice, 12000000);
+const usdReference = normalizePriceObservation({
+  phoneId: "samsung-galaxy-s25",
+  currency: "USD",
+  minPrice: 799,
+  maxPrice: 799,
+  observedAt: "2027-01-01T00:00:00.000Z",
+  provider: "techapi",
+  priceType: "msrp"
+});
+assert.equal(usdReference.currency, "USD");
+assert.equal(usdReference.priceType, "msrp");
 assert.throws(() => normalizePriceObservation({
-  phoneId:"sample",currency:"USD",minPrice:100,observedAt:"2027-01-01",provider:"test"
-}), /IDR/);
+  phoneId:"sample",currency:"US",minPrice:100,observedAt:"2027-01-01",provider:"test"
+}), /ISO 4217/);
+assert.throws(() => normalizePriceObservation({
+  phoneId:"sample",currency:"USD",minPrice:100,maxPrice:90,observedAt:"2027-01-01",provider:"test"
+}), /maxPrice/);
 
 
 let historyRecord = { history: [] };
@@ -106,4 +138,4 @@ assert.equal(
   "explicit matching variant label can be accepted"
 );
 
-console.log("Data engine tests passed: TechAPI filters, source precedence, conflict retention, IDR validation, bounded price history, and exact RAM/storage offer matching.");
+console.log("Data engine tests passed: TechAPI filters, source precedence, multi-currency price normalization, automatic variant watchlists, bounded price history, and exact RAM/storage offer matching.");

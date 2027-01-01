@@ -18,7 +18,7 @@
         "smartphoneDetail": "https://gettechapi.github.io/TechAPI/v1/smartphones/{slug}/index.json",
         "releaseMetadata": "https://api.github.com/repos/GetTechAPI/TechAPI/releases/latest"
       },
-      "notes": "Gunakan search.json untuk katalog ringkas dan detail per perangkat hanya saat diperlukan. Cache data; jangan crawl record satu per satu."
+      "notes": "Gunakan search.json untuk katalog ringkas dan detail per perangkat hanya saat diperlukan. Cache data; jangan crawl record satu per satu. Field msrp_usd is treated only as global launch MSRP reference, never as a local marketplace offer."
     },
     "dprice": {
       "id": "dprice",
@@ -70,13 +70,34 @@
       "requiresSecret": false,
       "documentation": "https://benchmarks.ul.com/3dmark-android",
       "notes": "Belum ada API publik umum yang diverifikasi untuk mengambil hasil benchmark perangkat. Jangan scraping atau mengisi skor perkiraan."
+    },
+    "frankfurter": {
+      "id": "frankfurter",
+      "name": "Frankfurter Exchange Rate API",
+      "category": "exchange-rates",
+      "status": "active",
+      "access": "public-no-key",
+      "requiresSecret": false,
+      "apiBase": "https://api.frankfurter.dev/v2",
+      "endpoints": {
+        "usdToIdr": "/rate/usd/idr"
+      },
+      "currencyPair": "USD/IDR",
+      "notes": "Kurs referensi untuk mengonversi MSRP USD menjadi estimasi IDR. Kurs disertai tanggal sumber; bukan kurs transaksi bank/kartu."
     }
   },
   "dataPolicy": {
     "missingValue": "-",
-    "noCrossCurrencyConversion": true,
+    "noCrossCurrencyConversion": false,
     "retainProviderAndCheckedAtPerField": true,
     "preserveConflicts": true,
-    "neverReplaceVerifiedWithUnverified": true
+    "neverReplaceVerifiedWithUnverified": true,
+    "currencyConversion": {
+      "enabled": true,
+      "method": "source-currency-times-timestamped-reference-rate",
+      "referenceProvider": "frankfurter",
+      "preserveOriginalAmount": true,
+      "neverTreatConvertedMsrpAsLocalMarketPrice": true
+    }
   }
 }

@@ -18,6 +18,12 @@
     ],
     "benchmark-result": [
       "benchmark-provider"
+    ],
+    "global-reference-price": [
+      "techapi"
+    ],
+    "exchange-rate": [
+      "frankfurter"
     ]
   },
   "ranking": {
@@ -27,7 +33,8 @@
     "dprice": 80,
     "benchmark": 80,
     "manually-curated": 40,
-    "user-reference": 10
+    "user-reference": 10,
+    "frankfurter": 85
   },
   "conflictResolution": {
     "mode": "preserve-all-select-best",
@@ -37,13 +44,15 @@
       "checked-at-desc"
     ],
     "tieBreak": "do-not-overwrite; preserve candidates and flag conflict",
-    "incomparableValues": "keep separate; never convert currencies or benchmark suites automatically"
+    "incomparableValues": "Keep provider and currency distinct; convert display values only with a dated Frankfurter reference rate. Never represent MSRP as local retail pricing."
   },
   "qualityRules": [
     "Setiap nilai non-kosong harus memiliki provider, source URL, checkedAt, dan verification status.",
     "Nilai yang tidak tersedia ditulis '-' atau null, tidak boleh ditebak.",
     "Harga hanya boleh dibandingkan bila currency, kondisi barang, dan varian cocok.",
     "Benchmark hanya dapat dibandingkan bila suite/version, platform, dan kondisi pengujian cocok.",
-    "Sumber terverifikasi tidak boleh diganti oleh sumber yang belum diverifikasi tanpa konflik yang terlihat."
+    "Sumber terverifikasi tidak boleh diganti oleh sumber yang belum diverifikasi tanpa konflik yang terlihat.",
+    "MSRP USD dari TechAPI adalah referensi harga rilis global, bukan penawaran marketplace atau harga Indonesia.",
+    "Konversi mata uang wajib menyimpan mata uang asli, nilai kurs, dan tanggal kurs dari sumber."
   ]
 }

@@ -1,17 +1,9 @@
 {
-  "schemaVersion": 1,
-  "note": "Daftar harus memakai slug TechAPI yang valid dan query model/varian yang jelas. Setiap item wajib berisi phoneId, brand, model, query, dan variant: {ramGb, storageGb, label}. Adapter hanya menerima penawaran dengan bukti varian RAM/storage yang tepat; listing multi-varian yang ambigu akan ditolak.",
-  "maxItems": 80,
+  "schemaVersion": 2,
+  "generatedAt": null,
+  "sourceRelease": null,
+  "generation": "automatic-from-techapi-base-model-variants",
+  "maxItems": 40,
   "items": [],
-  "itemSchema": {
-    "phoneId": "TechAPI slug untuk perangkat/varian yang akan ditampilkan",
-    "brand": "Nama brand",
-    "model": "Nama model yang bisa dikenali",
-    "query": "Query produk termasuk model dan kapasitas yang dicari",
-    "variant": {
-      "ramGb": "number",
-      "storageGb": "number",
-      "label": "string"
-    }
-  }
+  "note": "Watchlist dibuat otomatis oleh scripts/build-price-watchlist.mjs dari model dasar TechAPI. Maksimal 40 model per siklus, satu varian dasar dengan RAM/storage eksplisit. DPrice hanya menerima listing baru yang cocok persis; listing ambigu dilewati."
 }

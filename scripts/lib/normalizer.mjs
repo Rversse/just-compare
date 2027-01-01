@@ -58,18 +58,22 @@ export function resolveField(candidates = []) {
 
 export function normalizePriceObservation(observation) {
   if (!observation || typeof observation !== "object") throw new TypeError("Observasi harga tidak valid.");
-  if (observation.currency !== "IDR") throw new Error("Harga selain IDR tidak dapat masuk snapshot harga Indonesia.");
+  const currency = String(observation.currency || "").trim().toUpperCase();
+  if (!/^[A-Z]{3}$/.test(currency)) throw new Error("currency wajib kode ISO 4217 tiga huruf.");
   if (!Number.isFinite(observation.minPrice) || observation.minPrice <= 0) throw new Error("minPrice wajib angka positif.");
   if (!observation.phoneId || !observation.provider || !observation.observedAt) throw new Error("Observasi harga wajib memiliki phoneId, provider, dan observedAt.");
+  const maxPrice = Number.isFinite(observation.maxPrice) ? observation.maxPrice : observation.minPrice;
+  if (maxPrice < observation.minPrice) throw new Error("maxPrice tidak boleh lebih kecil dari minPrice.");
   return {
     phoneId: String(observation.phoneId),
-    currency: "IDR",
+    currency,
     minPrice: Math.round(observation.minPrice),
-    maxPrice: Number.isFinite(observation.maxPrice) ? Math.round(observation.maxPrice) : Math.round(observation.minPrice),
+    maxPrice: Math.round(maxPrice),
     offerCount: Number.isInteger(observation.offerCount) ? observation.offerCount : 0,
     observedAt: String(observation.observedAt),
     provider: String(observation.provider),
     verificationStatus: String(observation.verificationStatus || "unverified"),
+    priceType: String(observation.priceType || "market"),
     offers: Array.isArray(observation.offers) ? observation.offers : []
   };
 }
