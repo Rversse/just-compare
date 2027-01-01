@@ -216,8 +216,8 @@ async function loadRemoteCatalog() {
   for (const [modelGroupKey, group] of grouped) {
     const variants = [...new Map(group.variants.map(item => [item.slug, item])).values()];
     variants.sort((a,b) =>
-      Number(b.slug === b.baseModelSlug) - Number(a.slug === a.baseModelSlug) ||
       Number(b.verified) - Number(a.verified) ||
+      Number(b.slug === b.baseModelSlug) - Number(a.slug === a.baseModelSlug) ||
       Number(Boolean(b.ramGb)) - Number(Boolean(a.ramGb)) ||
       a.slug.localeCompare(b.slug)
     );
