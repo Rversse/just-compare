@@ -24,19 +24,20 @@ const automaticWatchlist = buildAutomaticPriceWatchlist({
   fields: ["slug","name","brand","year","base_model_slug","ram_gb","storage_options_gb","verified"],
   rows: [
     ["samsung-galaxy-s25","Samsung Galaxy S25","samsung",2025,"samsung-galaxy-s25",12,[256,512],true],
+    ["samsung-galaxy-s25-regional","Samsung Galaxy S25 5G SM-S931B 256GB","samsung",2025,"samsung-galaxy-s25-regional",12,[256],true],
     ["samsung-galaxy-s25-8gb","Samsung Galaxy S25","samsung",2025,"samsung-galaxy-s25",8,[128],true],
     ["apple-iphone-17","iPhone 17","apple",2025,"apple-iphone-17",8,[256,512],true],
+    ["oppo-reno-14","OPPO Reno 14 5G CPH2737 256GB","oppo",2025,"oppo-reno-14",12,[256,512],true],
     ["unverified-phone","Unverified Phone","samsung",2026,"unverified-phone",8,[128],false],
     ["old-model","Old model","samsung",2017,"old-model",4,[64],true],
     ["no-variant","No variant metadata","google",2025,"no-variant",null,[],true]
   ]
 });
-assert.equal(automaticWatchlist.length, 2, "watchlist must select verified exact base-model variants only");
-assert.equal(automaticWatchlist[0].phoneId, "apple-iphone-17", "newer models should be prioritized");
-assert.deepEqual(automaticWatchlist[0].variant, { ramGb:8, storageGb:256, label:"8 GB RAM / 256 GB" });
-assert.equal(automaticWatchlist[1].phoneId, "samsung-galaxy-s25");
-assert.equal(automaticWatchlist[1].variant.ramGb,12, "must use the base model record, not a duplicated variant slug");
-assert.equal(automaticWatchlist[1].variant.storageGb,256, "must choose a concrete storage option");
+assert.equal(automaticWatchlist.length, 3, "watchlist should contain unique verified base models across brands");
+assert.deepEqual(automaticWatchlist.map(item => item.phoneId), ["samsung-galaxy-s25","apple-iphone-17","oppo-reno-14"], "watchlist should round-robin across brands");
+assert.equal(automaticWatchlist[0].variant.ramGb,12, "must use the canonical base model RAM, not a duplicate regional variant");
+assert.equal(automaticWatchlist[0].variant.storageGb,256, "must choose a concrete storage option");
+assert.equal(automaticWatchlist[0].model, "Galaxy S25", "regional model codes and 5G variant suffixes must not duplicate the base model");
 
 
 assert.equal(normalizePriceSearchName(
@@ -46,6 +47,17 @@ assert.equal(normalizePriceSearchName(
 assert.equal(normalizePriceSearchName("ASUS ROG Phone 10 Pro Edition", "ASUS"), "ROG Phone 10 Pro Edition");
 assert.equal(normalizePriceSearchName("Samsung Galaxy A57 5G 128GB", "Samsung"), "Galaxy A57 5G");
 assert.equal(normalizePriceSearchName("Redmi Note 13 (5G)", "Redmi"), "Note 13 (5G)");
+assert.equal(
+  normalizePriceSearchName("iPhone 17 5G A3520 Dual SIM TD-LTE Global 256GB (Apple iPhone 18,3)", "Apple"),
+  "iPhone 17 5G",
+  "Apple internal identifiers, regional labels, and capacity must be removed"
+);
+assert.equal(
+  normalizePriceSearchName("OPPO Reno 14 5G CPH2737 256GB", "OPPO"),
+  "Reno 14 5G",
+  "manufacturer SKU must be removed while retaining 5G"
+);
+
 
 
 const resolved = resolveField([
