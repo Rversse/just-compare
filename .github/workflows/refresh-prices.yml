@@ -35,6 +35,9 @@ jobs:
           else
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Build automatic watchlist from latest smartphone catalog
+        if: steps.config.outputs.enabled == 'true'
+        run: node scripts/build-price-watchlist.mjs
       - name: Refresh watchlisted model offers
         if: steps.config.outputs.enabled == 'true'
         env:
@@ -50,11 +53,14 @@ jobs:
           body: |
             Automated price snapshot refresh via DPrice.
 
-            - Only models in data/price-watchlist.json are queried.
-            - Only new listings with valid IDR prices and no provider anomaly flag are retained.
+            - The watchlist is regenerated automatically from eligible TechAPI base models (maximum 40 exact variants).
+            - Only new listings with exact RAM/storage evidence, valid IDR prices, and no provider anomaly flag are retained.
             - Prices are time-stamped and must be rechecked on the marketplace before purchase.
             - DPrice affiliate disclosure applies to outbound listing links.
           branch: automation/refresh-indonesia-prices
           delete-branch: true
           add-paths: |
             data/prices.json
+            data/price-watchlist.json
+            data/catalog-index.json
+            data/providers.json
