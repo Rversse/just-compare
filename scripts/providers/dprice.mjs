@@ -73,8 +73,8 @@ export function offerMatchesVariant(offer, product, variant) {
   const storageTarget = Number(variant?.storageGb);
   if (!Number.isFinite(ramTarget) || !Number.isFinite(storageTarget)) return false;
 
-  const ramPattern = /^(ram|ram_gb|ramGb|memory_gb|memory_size|installed_ram)$/i;
-  const storagePattern = /^(storage|storage_gb|storageGb|rom_gb|romGb|capacity_gb|storage_capacity)$/i;
+  const ramPattern = /^(ram|ram_gb|ramGb|ram_size|ram_size_gb|memory_gb|memory_size|installed_ram)$/i;
+  const storagePattern = /^(storage|storage_gb|storageGb|storage_size|storage_size_gb|rom|rom_gb|romGb|capacity_gb|storage_capacity|internal_storage_gb)$/i;
   const ram = findNumericAttribute(offer, ramPattern) ?? findNumericAttribute(product, ramPattern);
   const storage = findNumericAttribute(offer, storagePattern) ?? findNumericAttribute(product, storagePattern);
   if (ram !== null && ram !== ramTarget) return false;
