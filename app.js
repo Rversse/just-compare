@@ -128,7 +128,7 @@ function normalizeCatalogModelName(name, brandSlug) {
   value = value.split("/")[0].split("(")[0];
   value = value
     .replace(/\b\d{2,4}\s*(?:gb|tb)\b/gi, " ")
-    .replace(/\b(?:dual\s*sim|td-lte|lte|cn|global|india|europe|usa)\\b/gi, " ")
+    .replace(/\b(?:dual\s*sim|td-lte|lte|cn|global|india|europe|usa)\b/gi, " ")
     .replace(/\b[A-Z]{2,5}-[A-Z0-9-]{2,}\\b/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -142,7 +142,7 @@ function displayCatalogModelName(name, brandSlug) {
   if (!clean) return String(name || "").trim();
   const title = clean.split(" ").map((word, index) => {
     const special = { rog:"ROG", 5g:"5G", 4g:"4G", fe:"FE", se:"SE", xr:"XR", xs:"XS", gt:"GT", neo:"Neo", pro:"Pro", plus:"Plus", max:"Max", ultra:"Ultra", lite:"Lite", edge:"Edge", fold:"Fold", flip:"Flip", air:"Air", note:"Note", play:"Play", mini:"Mini" };
-    if (/^[as]\\d{1,3}$/.test(word)) return word.toUpperCase();
+    if (/^[as]\d{1,3}$/.test(word)) return word.toUpperCase();
     return special[word] || (index === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word);
   }).join(" ");
   return prettifyBrand(brandSlug) + " " + title;
