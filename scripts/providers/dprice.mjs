@@ -204,7 +204,7 @@ export async function refreshDPrice() {
           if (!String(error.message).includes("HTTP 422")) throw error;
         }
       }
-      if (!ranked.length && searchError && searchQueries.length === 1) throw searchError;
+      if (!ranked.length && searchError) throw searchError;
 
       if (!ranked.length) {
         errors.push({ phoneId: item.phoneId, reason: "no-confident-product-match" });
@@ -295,6 +295,11 @@ export async function refreshDPrice() {
     errors
   };
   await writeFile(OUTPUT_PATH, JSON.stringify(output,null,2) + "\n");
+  const errorSummary = errors.reduce((summary, item) => {
+    summary[item.reason] = (summary[item.reason] || 0) + 1;
+    return summary;
+  }, {});
   console.log("DPrice selesai: " + output.observations.length + " snapshot harga, " + requests + " request, " + errors.length + " catatan.");
+  if (errors.length) console.log("Rincian kegagalan DPrice: " + JSON.stringify(errorSummary));
   return { skipped:false, observations:output.observations.length, requests, errors:errors.length };
 }
