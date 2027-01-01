@@ -495,8 +495,16 @@ function renderTable() {
           : value?.source
             ? { name: value.source, checkedAt: value.checkedAt || "-", sourceUrl: value.sourceUrl || "" }
             : phone.fieldSources?.[`${category.id}.${item.id}`];
+        const candidateUrl = source?.sourceUrl || source?.url || source?.sourceUrls?.[0] || source?.urls?.[0] || "";
+        let sourceLink = "";
+        try {
+          const parsed = new URL(candidateUrl);
+          if (["https:", "http:"].includes(parsed.protocol)) {
+            sourceLink = ` · <a href="${escapeHtml(parsed.href)}" target="_blank" rel="noopener noreferrer">sumber</a>`;
+          }
+        } catch { /* no public source URL */ }
         const note = source
-          ? `<small class="cell-source-note">${escapeHtml(source.name || source.providerId || "Sumber")}${source.checkedAt && source.checkedAt !== "-" ? ` · ${escapeHtml(String(source.checkedAt).slice(0,10))}` : ""}</small>`
+          ? `<small class="cell-source-note">${escapeHtml(source.name || source.providerId || "Sumber")}${source.checkedAt && source.checkedAt !== "-" ? ` · ${escapeHtml(String(source.checkedAt).slice(0,10))}` : ""}${sourceLink}</small>`
           : "";
         return `<td class="${best.includes(index) ? "best-cell" : ""}"><span class="cell-value">${escapeHtml(displayValue(value))}</span>${note}</td>`;
       }).join("");
