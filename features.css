@@ -88,3 +88,44 @@
   .compare-table thead th,.compare-table tbody td,.compare-table .label-col{background:#fff!important;color:#111!important;position:static!important}
   .compare-table th,.compare-table td{border:1px solid #bbb!important}
 }
+
+/* Data-aware comparison: source provenance, IDR prices, and benchmark metadata. */
+.cell-value{display:block;line-height:1.5}
+.cell-source-note,.detail-field-source{display:block;margin-top:4px;font-size:9px;line-height:1.4;color:var(--muted);font-weight:500}
+.cell-source-note a,.detail-field-source a{color:var(--accent);text-decoration:none}
+.cell-source-note a:hover,.detail-field-source a:hover{text-decoration:underline}
+.device-price{margin:8px 0 0;font-size:13px;line-height:1.5;font-weight:750;color:var(--text)}
+.device-price small{display:block;color:var(--muted);font-size:9px;font-weight:500}
+.device-price.unavailable{font-size:10px;font-weight:550;color:var(--muted)}
+.budget-filter{margin-top:13px;max-width:330px}
+.budget-filter input{width:100%;height:42px;border:1px solid var(--fluid-border);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--text)}
+.price-detail,.benchmark-detail{margin-top:15px;padding:clamp(14px,2vw,20px);border-radius:18px}
+.price-detail-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.price-detail-heading h2{font-size:clamp(20px,3vw,26px);letter-spacing:-.7px;margin:4px 0}
+.price-observed{font-size:10px;color:var(--muted);padding:7px 10px;border:1px solid var(--fluid-border);border-radius:999px}
+.price-offers-list{display:grid;gap:8px;margin-top:14px}
+.price-offer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--fluid-border);border-radius:12px;background:color-mix(in srgb,var(--surface-2) 72%,transparent)}
+.price-offer>div{display:flex;flex-direction:column;min-width:0}
+.price-offer strong{font-size:12px;overflow-wrap:anywhere}
+.price-offer small{font-size:10px;color:var(--muted);margin-top:2px}
+.price-offer b{font-size:12px;white-space:nowrap}
+.price-offer a{font-size:10px;color:var(--accent);text-decoration:none;white-space:nowrap}
+.price-offer a:hover{text-decoration:underline}
+.benchmark-detail h2{font-size:16px;margin:0 0 12px}
+.benchmark-observations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:9px}
+.benchmark-observations article{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid var(--fluid-border);border-radius:12px;background:var(--surface-2)}
+.benchmark-observations strong{font-size:12px}
+.benchmark-observations b{font-size:18px;letter-spacing:-.4px}
+.benchmark-observations small{font-size:10px;color:var(--muted)}
+.benchmark-observations a{font-size:10px;color:var(--accent);text-decoration:none}
+.benchmark-observations a:hover{text-decoration:underline}
+@media(max-width:600px){
+  .price-detail,.benchmark-detail{padding:13px;border-radius:15px}
+  .price-offer{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+  .price-offer a{grid-column:1/-1}
+  .price-offer b{font-size:11px}
+  .budget-filter{max-width:none}
+}
+@media print{
+  .price-detail,.benchmark-detail{break-inside:avoid;background:#fff!important;color:#111!important;border:1px solid #bbb!important}
+}
