@@ -44,7 +44,7 @@ function findNumericAttribute(value, keyPattern, depth = 0) {
     if (keyPattern.test(key)) {
       if (typeof child === "number" && Number.isFinite(child)) return child;
       if (typeof child === "string") {
-        const match = child.match(/\s+(?:[.,]\\d+)?/);
+        const match = child.match(/\d+(?:[.,]\d+)?/);
         if (match) return Number(match[0].replace(",", "."));
       }
     }
