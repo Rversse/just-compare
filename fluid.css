@@ -424,3 +424,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
   body{background:#fff!important}
   .compare-view{display:block!important}
 }
+
+/* Navigation interaction fix: keep the tab layer above decorative/sticky surfaces. */
+.main-nav{
+  position:sticky;
+  z-index:80;
+  isolation:isolate;
+  pointer-events:auto;
+}
+.main-nav-inner,.main-nav-inner *{pointer-events:auto}
+.nav-tab{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+  cursor:pointer;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.nav-tab:focus-visible{position:relative;z-index:2}
