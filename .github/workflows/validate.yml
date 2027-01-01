@@ -1,0 +1,44 @@
+name: Validate static site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check app.js
+      - name: Validate data and required files
+        run: |
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const data = JSON.parse(fs.readFileSync("phones.json", "utf8"));
+          if (!Array.isArray(data.categories) || !Array.isArray(data.phones)) {
+            throw new Error("phones.json must contain categories[] and phones[].");
+          }
+          const ids = new Set();
+          for (const phone of data.phones) {
+            if (!phone.id || !phone.name || !phone.source || !phone.specs) {
+              throw new Error("Invalid local phone record: " + (phone.id || "(missing id)"));
+            }
+            if (ids.has(phone.id)) throw new Error("Duplicate phone id: " + phone.id);
+            ids.add(phone.id);
+          }
+          for (const file of ["index.html", "styles.css", "app.js", "phones.json"]) {
+            if (!fs.existsSync(file)) throw new Error("Missing required file: " + file);
+          }
+          console.log("Validated " + data.phones.length + " local records and " + data.categories.length + " categories.");
+          NODE
