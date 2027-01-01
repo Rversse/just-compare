@@ -194,6 +194,7 @@ function ensureSelectedDetails() {
 }
 
 function getValue(phone, categoryId, itemId) {
+  if (phone.provider === "techapi" && !phone.detailLoaded) return { display: "Memuat…" };
   return phone.specs?.[categoryId]?.[itemId] ?? { display: "-" };
 }
 function displayValue(value) {
