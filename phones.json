@@ -1,0 +1,920 @@
+{
+  "schemaVersion": 1,
+  "currency": "IDR",
+  "categories": [
+    {
+      "id": "umum",
+      "name": "Umum",
+      "items": [
+        {
+          "id": "release",
+          "label": "Tanggal rilis"
+        },
+        {
+          "id": "price",
+          "label": "Harga Indonesia",
+          "metric": "price",
+          "better": "lower"
+        },
+        {
+          "id": "official",
+          "label": "Status resmi"
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "name": "Bodi",
+      "items": [
+        {
+          "id": "dimensions",
+          "label": "Dimensi"
+        },
+        {
+          "id": "weight",
+          "label": "Berat",
+          "metric": "weight",
+          "better": "lower"
+        },
+        {
+          "id": "materials",
+          "label": "Bahan"
+        },
+        {
+          "id": "sim",
+          "label": "SIM / eSIM"
+        },
+        {
+          "id": "ip",
+          "label": "Rating IP"
+        }
+      ]
+    },
+    {
+      "id": "display",
+      "name": "Layar",
+      "items": [
+        {
+          "id": "panel",
+          "label": "Tipe layar"
+        },
+        {
+          "id": "size",
+          "label": "Ukuran"
+        },
+        {
+          "id": "resolution",
+          "label": "Resolusi"
+        },
+        {
+          "id": "ppi",
+          "label": "Kerapatan piksel (ppi)",
+          "metric": "higher",
+          "better": "higher"
+        },
+        {
+          "id": "refresh",
+          "label": "Refresh rate",
+          "metric": "higher",
+          "better": "higher"
+        },
+        {
+          "id": "brightness",
+          "label": "Kecerahan terukur",
+          "metric": "higher",
+          "better": "higher"
+        },
+        {
+          "id": "pwm",
+          "label": "PWM dimming"
+        },
+        {
+          "id": "protection",
+          "label": "Pelindung layar"
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "name": "Platform",
+      "items": [
+        {
+          "id": "os",
+          "label": "Sistem operasi"
+        },
+        {
+          "id": "os_updates",
+          "label": "Jatah update OS"
+        },
+        {
+          "id": "security_updates",
+          "label": "Update keamanan"
+        },
+        {
+          "id": "chipset",
+          "label": "Chipset"
+        },
+        {
+          "id": "cpu",
+          "label": "CPU"
+        },
+        {
+          "id": "gpu",
+          "label": "GPU"
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "name": "Memori",
+      "items": [
+        {
+          "id": "ram_storage",
+          "label": "Varian RAM / storage"
+        },
+        {
+          "id": "ufs",
+          "label": "Tipe UFS"
+        },
+        {
+          "id": "microsd",
+          "label": "Slot microSD"
+        }
+      ]
+    },
+    {
+      "id": "rear_camera",
+      "name": "Kamera belakang",
+      "items": [
+        {
+          "id": "main_camera",
+          "label": "Utama"
+        },
+        {
+          "id": "telephoto",
+          "label": "Telefoto"
+        },
+        {
+          "id": "ultrawide",
+          "label": "Ultrawide"
+        },
+        {
+          "id": "other_camera",
+          "label": "Lensa tambahan"
+        },
+        {
+          "id": "video_rear",
+          "label": "Perekaman video"
+        }
+      ]
+    },
+    {
+      "id": "front_camera",
+      "name": "Kamera depan",
+      "items": [
+        {
+          "id": "selfie",
+          "label": "Kamera selfie"
+        },
+        {
+          "id": "video_front",
+          "label": "Video kamera depan"
+        }
+      ]
+    },
+    {
+      "id": "audio",
+      "name": "Audio",
+      "items": [
+        {
+          "id": "speakers",
+          "label": "Speaker"
+        },
+        {
+          "id": "jack",
+          "label": "Jack 3,5 mm"
+        },
+        {
+          "id": "codecs",
+          "label": "Codec audio"
+        }
+      ]
+    },
+    {
+      "id": "connectivity",
+      "name": "Konektivitas",
+      "items": [
+        {
+          "id": "network5g",
+          "label": "5G"
+        },
+        {
+          "id": "wifi",
+          "label": "Wi-Fi"
+        },
+        {
+          "id": "bluetooth",
+          "label": "Bluetooth"
+        },
+        {
+          "id": "nfc",
+          "label": "NFC"
+        },
+        {
+          "id": "gps",
+          "label": "GPS"
+        },
+        {
+          "id": "usb",
+          "label": "USB"
+        },
+        {
+          "id": "ir",
+          "label": "Infrared (IR)"
+        }
+      ]
+    },
+    {
+      "id": "sensors",
+      "name": "Sensor",
+      "items": [
+        {
+          "id": "sensors_list",
+          "label": "Daftar sensor"
+        }
+      ]
+    },
+    {
+      "id": "battery",
+      "name": "Baterai",
+      "items": [
+        {
+          "id": "capacity",
+          "label": "Kapasitas",
+          "metric": "capacity",
+          "better": "higher"
+        },
+        {
+          "id": "wired",
+          "label": "Pengisian kabel",
+          "metric": "charging",
+          "better": "higher"
+        },
+        {
+          "id": "wireless",
+          "label": "Pengisian nirkabel",
+          "metric": "charging",
+          "better": "higher"
+        },
+        {
+          "id": "reverse",
+          "label": "Reverse charging"
+        }
+      ]
+    },
+    {
+      "id": "benchmark",
+      "name": "Benchmark",
+      "items": [
+        {
+          "id": "antutu",
+          "label": "AnTuTu",
+          "metric": "higher",
+          "better": "higher"
+        },
+        {
+          "id": "geekbench_single",
+          "label": "Geekbench 6 single-core",
+          "metric": "higher",
+          "better": "higher"
+        },
+        {
+          "id": "geekbench_multi",
+          "label": "Geekbench 6 multi-core",
+          "metric": "higher",
+          "better": "higher"
+        },
+        {
+          "id": "3dmark",
+          "label": "3DMark",
+          "metric": "higher",
+          "better": "higher"
+        },
+        {
+          "id": "battery_score",
+          "label": "Skor baterai aktif",
+          "metric": "duration",
+          "better": "higher"
+        }
+      ]
+    }
+  ],
+  "phones": [
+    {
+      "id": "vivo-x500-pro-max",
+      "name": "vivo X500 Pro Max",
+      "brand": "vivo",
+      "source": {
+        "name": "Gambar referensi dari pengguna (belum diverifikasi)",
+        "url": "",
+        "checkedAt": "2027-01-01",
+        "status": "unverified",
+        "note": "Nilai yang terlihat pada gambar referensi; bukan verifikasi independen."
+      },
+      "specs": {
+        "umum": {
+          "release": {
+            "display": "-"
+          },
+          "price": {
+            "display": "Rp29.999.000 (12/512)"
+          },
+          "official": {
+            "display": "-"
+          }
+        },
+        "body": {
+          "dimensions": {
+            "display": "-"
+          },
+          "weight": {
+            "display": "225–229 g",
+            "numeric": 227
+          },
+          "materials": {
+            "display": "-"
+          },
+          "sim": {
+            "display": "-"
+          },
+          "ip": {
+            "display": "IP68/IP69"
+          }
+        },
+        "display": {
+          "panel": {
+            "display": "6,85\" LTPO AMOLED 144Hz"
+          },
+          "size": {
+            "display": "6,85 inci",
+            "numeric": 6.85
+          },
+          "resolution": {
+            "display": "1440×3168"
+          },
+          "ppi": {
+            "display": "-"
+          },
+          "refresh": {
+            "display": "144 Hz",
+            "numeric": 144
+          },
+          "brightness": {
+            "display": "2570 nits",
+            "numeric": 2570
+          },
+          "pwm": {
+            "display": "-"
+          },
+          "protection": {
+            "display": "-"
+          }
+        },
+        "platform": {
+          "os": {
+            "display": "-"
+          },
+          "os_updates": {
+            "display": "Sampai 5x"
+          },
+          "security_updates": {
+            "display": "-"
+          },
+          "chipset": {
+            "display": "Dimensity 9600 Pro"
+          },
+          "cpu": {
+            "display": "-"
+          },
+          "gpu": {
+            "display": "-"
+          }
+        },
+        "memory": {
+          "ram_storage": {
+            "display": "12/512 GB"
+          },
+          "ufs": {
+            "display": "-"
+          },
+          "microsd": {
+            "display": "-"
+          }
+        },
+        "rear_camera": {
+          "main_camera": {
+            "display": "50 MP, 1/1.28\""
+          },
+          "telephoto": {
+            "display": "200 MP, 3.5x"
+          },
+          "ultrawide": {
+            "display": "50 MP"
+          },
+          "other_camera": {
+            "display": "-"
+          },
+          "video_rear": {
+            "display": "-"
+          }
+        },
+        "front_camera": {
+          "selfie": {
+            "display": "50 MP"
+          },
+          "video_front": {
+            "display": "-"
+          }
+        },
+        "audio": {
+          "speakers": {
+            "display": "-"
+          },
+          "jack": {
+            "display": "-"
+          },
+          "codecs": {
+            "display": "-"
+          }
+        },
+        "connectivity": {
+          "network5g": {
+            "display": "-"
+          },
+          "wifi": {
+            "display": "-"
+          },
+          "bluetooth": {
+            "display": "-"
+          },
+          "nfc": {
+            "display": "Ya"
+          },
+          "gps": {
+            "display": "-"
+          },
+          "usb": {
+            "display": "-"
+          },
+          "ir": {
+            "display": "-"
+          }
+        },
+        "sensors": {
+          "sensors_list": {
+            "display": "-"
+          }
+        },
+        "battery": {
+          "capacity": {
+            "display": "7800 mAh",
+            "numeric": 7800
+          },
+          "wired": {
+            "display": "90 W",
+            "numeric": 90
+          },
+          "wireless": {
+            "display": "40 W",
+            "numeric": 40
+          },
+          "reverse": {
+            "display": "-"
+          }
+        },
+        "benchmark": {
+          "antutu": {
+            "display": "-"
+          },
+          "geekbench_single": {
+            "display": "-"
+          },
+          "geekbench_multi": {
+            "display": "-"
+          },
+          "3dmark": {
+            "display": "-"
+          },
+          "battery_score": {
+            "display": "24 jam 06 menit",
+            "numeric": 1446
+          }
+        }
+      }
+    },
+    {
+      "id": "oppo-find-x10-pro-max",
+      "name": "Oppo Find X10 Pro Max",
+      "brand": "OPPO",
+      "source": {
+        "name": "Gambar referensi dari pengguna (belum diverifikasi)",
+        "url": "",
+        "checkedAt": "2027-01-01",
+        "status": "unverified",
+        "note": "Harga pada gambar disebut berasal dari toko online, bukan harga resmi."
+      },
+      "specs": {
+        "umum": {
+          "release": {
+            "display": "-"
+          },
+          "price": {
+            "display": "±Rp30.950.000 (12/512)"
+          },
+          "official": {
+            "display": "-"
+          }
+        },
+        "body": {
+          "dimensions": {
+            "display": "-"
+          },
+          "weight": {
+            "display": "233–235 g",
+            "numeric": 234
+          },
+          "materials": {
+            "display": "-"
+          },
+          "sim": {
+            "display": "-"
+          },
+          "ip": {
+            "display": "IP68/IP69"
+          }
+        },
+        "display": {
+          "panel": {
+            "display": "6,78\" LTPO AMOLED 144Hz"
+          },
+          "size": {
+            "display": "6,78 inci",
+            "numeric": 6.78
+          },
+          "resolution": {
+            "display": "1272×2772"
+          },
+          "ppi": {
+            "display": "-"
+          },
+          "refresh": {
+            "display": "144 Hz",
+            "numeric": 144
+          },
+          "brightness": {
+            "display": "2337 nits",
+            "numeric": 2337
+          },
+          "pwm": {
+            "display": "-"
+          },
+          "protection": {
+            "display": "-"
+          }
+        },
+        "platform": {
+          "os": {
+            "display": "-"
+          },
+          "os_updates": {
+            "display": "Sampai 5x"
+          },
+          "security_updates": {
+            "display": "-"
+          },
+          "chipset": {
+            "display": "Dimensity 9600 Pro"
+          },
+          "cpu": {
+            "display": "-"
+          },
+          "gpu": {
+            "display": "-"
+          }
+        },
+        "memory": {
+          "ram_storage": {
+            "display": "12/512 GB"
+          },
+          "ufs": {
+            "display": "-"
+          },
+          "microsd": {
+            "display": "-"
+          }
+        },
+        "rear_camera": {
+          "main_camera": {
+            "display": "200 MP, 1/1.3\""
+          },
+          "telephoto": {
+            "display": "200 MP, 3x"
+          },
+          "ultrawide": {
+            "display": "200 MP"
+          },
+          "other_camera": {
+            "display": "-"
+          },
+          "video_rear": {
+            "display": "-"
+          }
+        },
+        "front_camera": {
+          "selfie": {
+            "display": "50 MP"
+          },
+          "video_front": {
+            "display": "-"
+          }
+        },
+        "audio": {
+          "speakers": {
+            "display": "-"
+          },
+          "jack": {
+            "display": "-"
+          },
+          "codecs": {
+            "display": "-"
+          }
+        },
+        "connectivity": {
+          "network5g": {
+            "display": "-"
+          },
+          "wifi": {
+            "display": "-"
+          },
+          "bluetooth": {
+            "display": "-"
+          },
+          "nfc": {
+            "display": "Ya"
+          },
+          "gps": {
+            "display": "-"
+          },
+          "usb": {
+            "display": "-"
+          },
+          "ir": {
+            "display": "-"
+          }
+        },
+        "sensors": {
+          "sensors_list": {
+            "display": "-"
+          }
+        },
+        "battery": {
+          "capacity": {
+            "display": "8000 mAh",
+            "numeric": 8000
+          },
+          "wired": {
+            "display": "80 W",
+            "numeric": 80
+          },
+          "wireless": {
+            "display": "50 W",
+            "numeric": 50
+          },
+          "reverse": {
+            "display": "-"
+          }
+        },
+        "benchmark": {
+          "antutu": {
+            "display": "-"
+          },
+          "geekbench_single": {
+            "display": "-"
+          },
+          "geekbench_multi": {
+            "display": "-"
+          },
+          "3dmark": {
+            "display": "-"
+          },
+          "battery_score": {
+            "display": "25 jam 24 menit",
+            "numeric": 1524
+          }
+        }
+      }
+    },
+    {
+      "id": "poco-f9-ultra",
+      "name": "Poco F9 Ultra",
+      "brand": "POCO",
+      "source": {
+        "name": "Gambar referensi dari pengguna (belum diverifikasi)",
+        "url": "",
+        "checkedAt": "2027-01-01",
+        "status": "unverified",
+        "note": "Nilai yang terlihat pada gambar referensi; bukan verifikasi independen."
+      },
+      "specs": {
+        "umum": {
+          "release": {
+            "display": "-"
+          },
+          "price": {
+            "display": "Rp13.999.000 (16/512)"
+          },
+          "official": {
+            "display": "-"
+          }
+        },
+        "body": {
+          "dimensions": {
+            "display": "-"
+          },
+          "weight": {
+            "display": "235 g",
+            "numeric": 235
+          },
+          "materials": {
+            "display": "-"
+          },
+          "sim": {
+            "display": "-"
+          },
+          "ip": {
+            "display": "IP68"
+          }
+        },
+        "display": {
+          "panel": {
+            "display": "6,9\" AMOLED 185Hz"
+          },
+          "size": {
+            "display": "6,9 inci",
+            "numeric": 6.9
+          },
+          "resolution": {
+            "display": "1200×2608"
+          },
+          "ppi": {
+            "display": "-"
+          },
+          "refresh": {
+            "display": "185 Hz",
+            "numeric": 185
+          },
+          "brightness": {
+            "display": "1283 nits",
+            "numeric": 1283
+          },
+          "pwm": {
+            "display": "-"
+          },
+          "protection": {
+            "display": "-"
+          }
+        },
+        "platform": {
+          "os": {
+            "display": "-"
+          },
+          "os_updates": {
+            "display": "Sampai 4x"
+          },
+          "security_updates": {
+            "display": "-"
+          },
+          "chipset": {
+            "display": "Snapdragon 8 Elite Gen 5"
+          },
+          "cpu": {
+            "display": "-"
+          },
+          "gpu": {
+            "display": "-"
+          }
+        },
+        "memory": {
+          "ram_storage": {
+            "display": "16/512 GB"
+          },
+          "ufs": {
+            "display": "-"
+          },
+          "microsd": {
+            "display": "-"
+          }
+        },
+        "rear_camera": {
+          "main_camera": {
+            "display": "200 MP, 1/1.56\""
+          },
+          "telephoto": {
+            "display": "50 MP, 5x"
+          },
+          "ultrawide": {
+            "display": "50 MP"
+          },
+          "other_camera": {
+            "display": "-"
+          },
+          "video_rear": {
+            "display": "-"
+          }
+        },
+        "front_camera": {
+          "selfie": {
+            "display": "32 MP"
+          },
+          "video_front": {
+            "display": "-"
+          }
+        },
+        "audio": {
+          "speakers": {
+            "display": "-"
+          },
+          "jack": {
+            "display": "-"
+          },
+          "codecs": {
+            "display": "-"
+          }
+        },
+        "connectivity": {
+          "network5g": {
+            "display": "-"
+          },
+          "wifi": {
+            "display": "-"
+          },
+          "bluetooth": {
+            "display": "-"
+          },
+          "nfc": {
+            "display": "Ya (tergantung wilayah)"
+          },
+          "gps": {
+            "display": "-"
+          },
+          "usb": {
+            "display": "-"
+          },
+          "ir": {
+            "display": "-"
+          }
+        },
+        "sensors": {
+          "sensors_list": {
+            "display": "-"
+          }
+        },
+        "battery": {
+          "capacity": {
+            "display": "8050 mAh",
+            "numeric": 8050
+          },
+          "wired": {
+            "display": "100 W",
+            "numeric": 100
+          },
+          "wireless": {
+            "display": "50 W",
+            "numeric": 50
+          },
+          "reverse": {
+            "display": "-"
+          }
+        },
+        "benchmark": {
+          "antutu": {
+            "display": "-"
+          },
+          "geekbench_single": {
+            "display": "-"
+          },
+          "geekbench_multi": {
+            "display": "-"
+          },
+          "3dmark": {
+            "display": "-"
+          },
+          "battery_score": {
+            "display": "24 jam 35 menit",
+            "numeric": 1475
+          }
+        }
+      }
+    }
+  ]
+}
