@@ -5,7 +5,7 @@ const WATCHLIST_PATH = "data/price-watchlist.json";
 const OUTPUT_PATH = "data/prices.json";
 const BASE_URL = "https://dprice.id/api/v1";
 const MAX_ITEMS = 80;
-const MIN_MATCH_SCORE = 0.78;
+const MIN_MATCH_SCORE = 0.7;
 const EXCLUDED_WORDS = new Set([
   "case","cases","cover","casing","charger","charging","adapter","cable",
   "tempered","glass","screen","protector","replacement","spare","parts",
@@ -23,7 +23,7 @@ function extractItems(payload) {
 function cleanTokens(value) {
   return String(value || "").toLowerCase()
     .replace(/\b\d+\s*(gb|tb)\b/g, " ")
-    .replace(/\b(5g|4g|lte|dual sim|smartphone)\b/g, " ")
+    .replace(/\b(lte|dual sim|smartphone)\b/g, " ")
     .replace(/[^a-z0-9]+/g, " ")
     .trim().split(/\s+/).filter(token => token.length > 1);
 }
@@ -44,7 +44,7 @@ function findNumericAttribute(value, keyPattern, depth = 0) {
     if (keyPattern.test(key)) {
       if (typeof child === "number" && Number.isFinite(child)) return child;
       if (typeof child === "string") {
-        const match = child.match(/\\d+(?:[.,]\\d+)?/);
+        const match = child.match(/\d+(?:[.,]\d+)?/);
         if (match) return Number(match[0].replace(",", "."));
       }
     }
@@ -112,7 +112,10 @@ async function apiGet(path, apiKey) {
   });
   if (!response.ok) {
     const remaining = response.headers.get("X-Quota-Remaining");
-    throw new Error("DPrice HTTP " + response.status + (remaining ? " (quota remaining " + remaining + ")" : ""));
+    const detail = (await response.text().catch(() => "")).slice(0, 240).replace(/\s+/g, " ");
+    throw new Error("DPrice HTTP " + response.status +
+      (remaining ? " (quota remaining " + remaining + ")" : "") +
+      (detail ? ": " + detail : ""));
   }
   return response.json();
 }
@@ -172,23 +175,46 @@ export async function refreshDPrice() {
 
     try {
       if (requests) await pause(2100);
-      const search = await apiGet(
-        "/products?query=" + encodeURIComponent(item.query) + "&product_type=smartphone",
-        apiKey
-      );
-      requests++;
-      const products = extractItems(search);
-      const ranked = products.map(product => ({
-        product,
-        score: matchScore(item.query, product.name || product.title || product.product_name)
-      })).filter(result => result.score >= MIN_MATCH_SCORE)
-        .sort((a,b)=>b.score-a.score);
+      const searchQueries = [...new Set([
+        item.query,
+        item.model
+      ].map(value => String(value || "").trim()).filter(Boolean))];
+      let ranked = [];
+      let searchError = null;
+      for (const query of searchQueries) {
+        try {
+          if (requests) await pause(2100);
+          requests++;
+          const search = await apiGet(
+            "/products?query=" + encodeURIComponent(query) + "&product_type=smartphone",
+            apiKey
+          );
+          const products = extractItems(search);
+          const matches = products.map(product => ({
+            product,
+            score: matchScore(item.model, product.name || product.title || product.product_name)
+          })).filter(result => result.score >= MIN_MATCH_SCORE)
+            .sort((a,b)=>b.score-a.score);
+          if (matches.length) {
+            ranked = matches;
+            break;
+          }
+        } catch (error) {
+          searchError = error;
+          if (!String(error.message).includes("HTTP 422")) throw error;
+        }
+      }
+      if (!ranked.length && searchError) throw searchError;
 
       if (!ranked.length) {
         errors.push({ phoneId: item.phoneId, reason: "no-confident-product-match" });
         continue;
       }
 
+      if (ranked.length > 1 && ranked[0].score - ranked[1].score < 0.08) {
+        errors.push({ phoneId: item.phoneId, reason: "ambiguous-product-match" });
+        continue;
+      }
       const selected = ranked[0].product;
       const productId = selected.id ?? selected.product_id;
       if (productId === undefined || productId === null) {
@@ -197,11 +223,11 @@ export async function refreshDPrice() {
       }
 
       await pause(2100);
+      requests++;
       const offerPayload = await apiGet(
         "/products/" + encodeURIComponent(String(productId)) + "/offers?condition=new",
         apiKey
       );
-      requests++;
       const offers = extractItems(offerPayload).filter(offer => {
         const condition = String(offer.listing_condition || "new").toLowerCase();
         return condition === "new" &&
@@ -269,6 +295,11 @@ export async function refreshDPrice() {
     errors
   };
   await writeFile(OUTPUT_PATH, JSON.stringify(output,null,2) + "\n");
+  const errorSummary = errors.reduce((summary, item) => {
+    summary[item.reason] = (summary[item.reason] || 0) + 1;
+    return summary;
+  }, {});
   console.log("DPrice selesai: " + output.observations.length + " snapshot harga, " + requests + " request, " + errors.length + " catatan.");
+  if (errors.length) console.log("Rincian kegagalan DPrice: " + JSON.stringify(errorSummary));
   return { skipped:false, observations:output.observations.length, requests, errors:errors.length };
 }

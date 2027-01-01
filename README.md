@@ -21,7 +21,9 @@ Jika endpoint TechAPI tidak tersedia, contoh lokal tetap dapat digunakan. Katalo
 
 - Pencarian katalog berbentuk dropdown: daftar hasil tidak tampil sampai pengguna mengetik minimal dua karakter.
 - Hasil pencarian dibatasi pada merek populer yang umum dikenal di Indonesia dan model rilis 2018 ke atas.
-- Menampilkan model dasar saja; varian penyimpanan/RAM yang duplikat tidak memenuhi daftar pencarian.
+- Menggabungkan kartu berdasarkan merek, nama model yang dinormalisasi, dan tahun; varian RAM/storage tetap tersedia pada detail tanpa membuat kartu duplikat.
+- Nama tampilan dibersihkan dari kode SKU/regional dan alias yang tidak membantu pencarian. Tahun rilis di masa depan disaring.
+- Status verifikasi TechAPI ditampilkan pada setiap kartu; data yang belum diverifikasi tidak diberi label sebagai fakta terverifikasi.
 - Maksimal dua belas saran ditampilkan per pencarian, diurutkan berdasarkan kecocokan nama dan tahun rilis.
 - Maksimal tiga perangkat dipilih untuk perbandingan bersamaan.
 - Halaman katalog dengan filter merek, tahun, RAM minimal, chipset, serta rentang harga marketplace Indonesia ketika snapshot DPrice IDR tersedia.
@@ -107,7 +109,7 @@ API listing harga global GSMArena melalui Anysite tersedia sebagai layanan komer
 ### Harga Indonesia (opsional)
 
 1. Buat API key DPrice dan simpan di GitHub repository **Settings → Secrets and variables → Actions** dengan nama `DPRICE_API_KEY`.
-2. Jalankan workflow **Refresh Indonesia smartphone prices** secara manual atau tunggu jadwal mingguan. Workflow lebih dulu memperbarui katalog TechAPI bila rilis berubah, lalu membuat watchlist otomatis maksimal 40 model dengan varian RAM/storage eksplisit. Tidak perlu mengisi watchlist manual.
+2. Workflow membangun watchlist maksimal 40 model dari katalog TechAPI. Jika field verifikasi tersedia, hanya model berstatus verified yang dipilih. Model diprioritaskan berdasarkan merek yang umum di Indonesia. Tidak perlu mengisi watchlist manual.
 3. Adapter DPrice menolak listing yang tidak memiliki bukti metadata RAM/storage yang cocok; listing multi-varian yang ambigu tidak dimasukkan.
 4. Workflow berjalan otomatis setiap hari pukul 10:41 WIB dan dapat dijalankan manual bila diperlukan. Jika snapshot berubah, workflow langsung commit file harga/watchlist ke `main`; tidak perlu membuat atau menggabungkan PR secara manual.
 5. Satu siklus normal maksimal sekitar 80 request DPrice (dua request per model), di bawah kuota gratis yang didokumentasikan. Nilai harga adalah observasi listing, bukan harga checkout final.

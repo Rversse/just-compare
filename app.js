@@ -123,6 +123,31 @@ function prettifyBrand(slug) {
   return names[key] || key.split(/[-_]/).map(part => part.charAt(0).toUpperCase()+part.slice(1)).join(" ");
 }
 
+function normalizeCatalogModelName(name, brandSlug) {
+  let value = String(name || "").trim();
+  value = value.split("/")[0].replace(/\s*\((?:Huawei|Judy|Changxiang|China|Global|India|Europe|USA)[^)]*\)/gi, " ");
+  value = value
+    .replace(/\b\d{2,4}\s*(?:gb|tb)\b/gi, " ")
+    .replace(/\b(?:dual\s*sim|td-lte|lte|cn|global|india|europe|usa)\b/gi, " ")
+    .replace(/\b[A-Z]{2,5}-[A-Z0-9-]{2,}\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const brand = prettifyBrand(brandSlug);
+  if (value.toLowerCase().startsWith(brand.toLowerCase() + " ")) value = value.slice(brand.length).trim();
+  return value.replace(/[^a-z0-9]+/gi, " ").trim().toLowerCase();
+}
+
+function displayCatalogModelName(name, brandSlug) {
+  const clean = normalizeCatalogModelName(name, brandSlug);
+  if (!clean) return String(name || "").trim();
+  const title = clean.split(" ").map((word, index) => {
+    const special = { rog:"ROG", "5g":"5G", "4g":"4G", fe:"FE", se:"SE", xr:"XR", xs:"XS", gt:"GT", neo:"Neo", pro:"Pro", plus:"Plus", max:"Max", ultra:"Ultra", lite:"Lite", edge:"Edge", fold:"Fold", flip:"Flip", air:"Air", note:"Note", play:"Play", mini:"Mini" };
+    if (/^[as]\d{1,3}$/.test(word)) return word.toUpperCase();
+    return special[word] || (index === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word);
+  }).join(" ");
+  return prettifyBrand(brandSlug) + " " + title;
+}
+
 async function loadRemoteCatalog() {
   let index = null;
   let catalogSource = "snapshot-lokal";
@@ -150,74 +175,87 @@ async function loadRemoteCatalog() {
   if (!Array.isArray(index.fields) || !Array.isArray(index.rows)) {
     throw new Error("Format indeks TechAPI tidak dikenali.");
   }
+
   const positions = new Map(index.fields.map((field, position) => [field, position]));
   const field = (row, key) => positions.has(key) ? (row[positions.get(key)] ?? null) : null;
+  const grouped = new Map();
+  const currentYear = new Date().getFullYear();
 
-  // Simpan grup varian dari indeks ringkas; detail setiap varian tetap dimuat on demand.
-  const variantGroups = {};
   for (const row of index.rows) {
-    const slug = field(row, "slug");
-    const brandSlug = String(field(row, "brand") || "").toLowerCase();
-    const releaseYear = Number(field(row, "year"));
-    if (!slug || !FAMILIAR_BRANDS.has(brandSlug) ||
-        !Number.isInteger(releaseYear) || releaseYear < MIN_CATALOG_YEAR) continue;
-    const baseSlug = String(field(row, "base_model_slug") || slug);
-    const group = variantGroups[baseSlug] ||= [];
-    group.push({
-      slug: String(slug), name: String(field(row, "name") || slug),
-      ramGb: field(row, "ram_gb"),
-      storageOptions: Array.isArray(field(row, "storage_options_gb")) ? field(row, "storage_options_gb") : [],
-      releaseYear, variant: field(row, "variant") || null
-    });
-  }
-  for (const variants of Object.values(variantGroups)) {
-    variants.sort((a,b) => (a.slug === b.slug ? -1 : 0) || (a.ramGb || 0) - (b.ramGb || 0));
-  }
-  window.__phoneVariantGroups = variantGroups;
-
-  const seenModels = new Set();
-  const remote = index.rows.map(row => {
     const slug = field(row, "slug");
     const name = field(row, "name");
     const brandSlug = String(field(row, "brand") || "").toLowerCase();
     const releaseYear = Number(field(row, "year"));
-    const baseModelSlug = field(row, "base_model_slug");
-    if (!slug || !name || !FAMILIAR_BRANDS.has(brandSlug)) return null;
-    if (!Number.isInteger(releaseYear) || releaseYear < MIN_CATALOG_YEAR) return null;
-    if (baseModelSlug && String(baseModelSlug) !== String(slug)) return null;
-    if (/^[A-Z0-9_-]{2,10}$/.test(String(name).trim())) return null;
+    if (!slug || !name || !FAMILIAR_BRANDS.has(brandSlug)) continue;
+    if (!Number.isInteger(releaseYear) || releaseYear < MIN_CATALOG_YEAR || releaseYear > currentYear) continue;
+    if (/^[A-Z0-9_-]{2,10}$/.test(String(name).trim())) continue;
 
-    const modelKey = `${brandSlug}:${baseModelSlug || slug}`;
-    if (seenModels.has(modelKey)) return null;
-    seenModels.add(modelKey);
-
-    const brand = prettifyBrand(brandSlug);
-    const ram = field(row, "ram_gb");
-    const storage = field(row, "storage_options_gb");
-    const variantLabel = [ram ? `${ram} GB RAM` : "",
-      Array.isArray(storage) && storage.length ? storage.map(size => `${size} GB`).join("/") : ""
-    ].filter(Boolean).join(" · ");
-    return {
-      id: String(slug), slug: String(slug), name: String(name), brand, brandSlug,
-      releaseYear, ramGb: typeof ram === "number" ? ram : null,
-      storageOptions: Array.isArray(storage) ? storage : [],
-      socSlug: field(row, "soc") || "",
-      batteryMah: typeof field(row, "battery_mah") === "number" ? field(row, "battery_mah") : null,
-      displaySize: typeof field(row, "display.size_inch") === "number" ? field(row, "display.size_inch") : null,
-      msrpUsd: typeof field(row, "msrp_usd") === "number" ? field(row, "msrp_usd") : null,
-      priceIdr: null,
-      releaseYear, provider: "techapi", variantLabel, specs: {},
-      source: { name:"TechAPI", urls:[], checkedAt:"-", status:"unverified" }
+    const normalizedName = normalizeCatalogModelName(name, brandSlug);
+    if (normalizedName.length < 3) continue;
+    const modelGroupKey = brandSlug + ":" + normalizedName + ":" + releaseYear;
+    const baseModelSlug = String(field(row, "base_model_slug") || slug);
+    const variant = {
+      slug: String(slug), name: String(name),
+      ramGb: field(row, "ram_gb"),
+      storageOptions: Array.isArray(field(row, "storage_options_gb")) ? field(row, "storage_options_gb") : [],
+      releaseYear,
+      variant: field(row, "variant") || null,
+      verified: field(row, "verified") === true,
+      baseModelSlug,
+      soc: field(row, "soc"),
+      batteryMah: field(row, "battery_mah"),
+      displaySize: field(row, "display.size_inch"),
+      msrpUsd: field(row, "msrp_usd")
     };
-  }).filter(Boolean);
+    if (!grouped.has(modelGroupKey)) grouped.set(modelGroupKey, { brandSlug, name, normalizedName, releaseYear, variants: [] });
+    grouped.get(modelGroupKey).variants.push(variant);
+  }
 
+  const variantGroups = {};
+  const remote = [];
+  for (const [modelGroupKey, group] of grouped) {
+    const variants = [...new Map(group.variants.map(item => [item.slug, item])).values()];
+    variants.sort((a,b) =>
+      Number(b.verified) - Number(a.verified) ||
+      Number(b.slug === b.baseModelSlug) - Number(a.slug === a.baseModelSlug) ||
+      Number(Boolean(b.ramGb)) - Number(Boolean(a.ramGb)) ||
+      a.slug.localeCompare(b.slug)
+    );
+    variantGroups[modelGroupKey] = variants;
+
+    const representative = variants.find(item => item.slug === item.baseModelSlug) || variants[0];
+    const ramOptions = [...new Set(variants.map(item => Number(item.ramGb)).filter(value => Number.isFinite(value) && value > 0))].sort((a,b)=>a-b);
+    const storageOptions = [...new Set(variants.flatMap(item => item.storageOptions.map(Number)).filter(value => Number.isFinite(value) && value > 0))].sort((a,b)=>a-b);
+    const variantLabel = [
+      ramOptions.length ? ramOptions.join("/") + " GB RAM" : "",
+      storageOptions.length ? storageOptions.join("/") + " GB" : ""
+    ].filter(Boolean).join(" · ");
+    remote.push({
+      id: representative.slug, slug: representative.slug,
+      name: displayCatalogModelName(group.name, group.brandSlug),
+      sourceName: group.name,
+      brand: prettifyBrand(group.brandSlug), brandSlug: group.brandSlug,
+      releaseYear: group.releaseYear,
+      ramGb: ramOptions.length ? Math.max(...ramOptions) : null,
+      ramOptions, storageOptions, modelGroupKey,
+      baseModelSlug: representative.baseModelSlug,
+      socSlug: representative.soc || "",
+      batteryMah: typeof representative.batteryMah === "number" ? representative.batteryMah : null,
+      displaySize: typeof representative.displaySize === "number" ? representative.displaySize : null,
+      msrpUsd: typeof representative.msrpUsd === "number" ? representative.msrpUsd : null,
+      priceIdr: null, provider: "techapi", variantLabel, specs: {},
+      verified: variants.some(item => item.verified),
+      source: { name:"TechAPI", urls:[], checkedAt:"-", status:variants.some(item => item.verified) ? "verified" : "unverified" }
+    });
+  }
+
+  window.__phoneVariantGroups = variantGroups;
   const existing = new Set(dataIds());
   state.data.phones.push(...remote.filter(phone => !existing.has(phone.id)));
   const releaseLabel = snapshotMeta?.release ? ` · dataset ${snapshotMeta.release}` : "";
-  $("#catalogStatus").textContent = `Katalog siap: ${remote.length.toLocaleString("id-ID")} model dari merek populer (rilis ${MIN_CATALOG_YEAR} ke atas) · ${catalogSource}${releaseLabel}. Ketik minimal 2 karakter untuk mencari.`;
+  $("#catalogStatus").textContent = `Katalog siap: ${remote.length.toLocaleString("id-ID")} model unik dari merek populer (rilis ${MIN_CATALOG_YEAR}–${currentYear}) · ${catalogSource}${releaseLabel}. Varian digabungkan; data belum terverifikasi diberi penanda.`;
   return true;
 }
-
 function dataIds() {
   return new Set((state.data?.phones || []).map(phone => phone.id));
 }
@@ -888,7 +926,8 @@ document.addEventListener("DOMContentLoaded", init);
       : globalPrice
         ? '<p class="device-price unavailable">MSRP global '+safeText(app.formatGlobalReferencePrice(globalPrice))+' <small>· referensi, bukan harga toko Indonesia</small></p>'
         : '<p class="device-price unavailable">Harga belum tersedia</p>';
-    return '<article class="device-card"><div class="device-card-top"><span class="device-brand">'+safeText(phone.brand||"Merek tidak diketahui")+'</span><button class="favorite-toggle '+(fav?"is-favorite":"")+'" type="button" data-feature-favorite="'+safeText(phone.id)+'">'+(fav?"★":"☆")+'</button></div><h3>'+safeText(phone.name)+'</h3><p class="device-subtitle">'+safeText([phone.brand,phone.releaseYear||"",phone.variantLabel||""].filter(Boolean).join(" · "))+'</p><p class="device-spec-preview">'+safeText(summary||"Spesifikasi ringkas belum tersedia")+'</p>'+priceHtml+'<div class="device-card-actions"><button class="secondary-button" type="button" data-open-detail="'+safeText(phone.id)+'">Lihat detail</button><button class="primary-button" type="button" data-feature-compare="'+safeText(phone.id)+'">Bandingkan</button></div></article>';
+    const verificationHtml='<small class="catalog-verification '+(phone.verified?"is-verified":"is-unverified")+'">'+(phone.verified?"Sumber terverifikasi":"Belum diverifikasi oleh sumber")+'</small>';
+    return '<article class="device-card"><div class="device-card-top"><span class="device-brand">'+safeText(phone.brand||"Merek tidak diketahui")+'</span><button class="favorite-toggle '+(fav?"is-favorite":"")+'" type="button" data-feature-favorite="'+safeText(phone.id)+'">'+(fav?"★":"☆")+'</button></div><h3>'+safeText(phone.name)+'</h3><p class="device-subtitle">'+safeText([phone.brand,phone.releaseYear||"",phone.variantLabel||""].filter(Boolean).join(" · "))+'</p>'+verificationHtml+'<p class="device-spec-preview">'+safeText(summary||"Spesifikasi ringkas belum tersedia")+'</p>'+priceHtml+'<div class="device-card-actions"><button class="secondary-button" type="button" data-open-detail="'+safeText(phone.id)+'">Lihat detail</button><button class="primary-button" type="button" data-feature-compare="'+safeText(phone.id)+'">Bandingkan</button></div></article>';
   }
   function renderExplore() {
     if(!app?.state?.data)return;
@@ -989,7 +1028,7 @@ document.addEventListener("DOMContentLoaded", init);
     selectedDetail=detail;selectedDetailPhone=phone;
     let image="";try{const u=new URL(detail.image_url||"");if(["http:","https:"].includes(u.protocol))image=u.href;}catch{}
     const imageHtml=image?'<div class="detail-image-wrap"><img src="'+safeText(image)+'" alt="'+safeText(detail.name)+'" loading="lazy"><small>'+safeText(detail.image_attribution||"Foto dari Wikimedia Commons")+(detail.image_license?" · "+safeText(detail.image_license):"")+"</small></div>":'<div class="detail-image-placeholder">Foto perangkat belum tersedia</div>';
-    const base=detail.base_model_slug||phone.baseModelSlug||phone.id,variants=(window.__phoneVariantGroups||{})[base]||[],unique=[...new Map(variants.map(v=>[v.slug,v])).values()];
+    const base=phone.modelGroupKey||detail.base_model_slug||phone.baseModelSlug||phone.id,variants=(window.__phoneVariantGroups||{})[base]||[],unique=[...new Map(variants.map(v=>[v.slug,v])).values()];
     const variantHtml=unique.length>1?'<label class="variant-select">Varian RAM / storage<select id="featureVariant">'+unique.map(v=>{const info=[typeof v.ramGb==="number"?v.ramGb+" GB RAM":"",Array.isArray(v.storageOptions)&&v.storageOptions.length?v.storageOptions.map(n=>n+" GB").join("/"):""].filter(Boolean).join(" · ");return '<option value="'+safeText(v.slug)+'" '+(v.slug===slug?"selected":"")+'>'+safeText([v.name,info].filter(Boolean).join(" — "))+"</option>";}).join("")+"</select></label>":'<p class="field-note">Pilihan varian terpisah belum tersedia dari sumber untuk model ini.</p>';
     const mapped={...phone,specs:{}};app.mapRemoteSpecs(detail,mapped);
     const sections=app.state.data.categories.map(c=>'<section class="detail-spec-section"><h3>'+safeText(c.name)+'</h3><div class="detail-table-wrap"><table class="detail-spec-table"><tbody>'+c.items.map(i=>{
