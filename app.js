@@ -49,6 +49,29 @@ async function loadRemoteCatalog() {
   }
   const positions = new Map(index.fields.map((field, position) => [field, position]));
   const field = (row, key) => positions.has(key) ? (row[positions.get(key)] ?? null) : null;
+
+  // Simpan grup varian dari indeks ringkas; detail setiap varian tetap dimuat on demand.
+  const variantGroups = {};
+  for (const row of index.rows) {
+    const slug = field(row, "slug");
+    const brandSlug = String(field(row, "brand") || "").toLowerCase();
+    const releaseYear = Number(field(row, "year"));
+    if (!slug || !FAMILIAR_BRANDS.has(brandSlug) ||
+        !Number.isInteger(releaseYear) || releaseYear < MIN_CATALOG_YEAR) continue;
+    const baseSlug = String(field(row, "base_model_slug") || slug);
+    const group = variantGroups[baseSlug] ||= [];
+    group.push({
+      slug: String(slug), name: String(field(row, "name") || slug),
+      ramGb: field(row, "ram_gb"),
+      storageOptions: Array.isArray(field(row, "storage_options_gb")) ? field(row, "storage_options_gb") : [],
+      releaseYear, variant: field(row, "variant") || null
+    });
+  }
+  for (const variants of Object.values(variantGroups)) {
+    variants.sort((a,b) => (a.slug === b.slug ? -1 : 0) || (a.ramGb || 0) - (b.ramGb || 0));
+  }
+  window.__phoneVariantGroups = variantGroups;
+
   const seenModels = new Set();
   const remote = index.rows.map(row => {
     const slug = field(row, "slug");
@@ -73,6 +96,13 @@ async function loadRemoteCatalog() {
     ].filter(Boolean).join(" · ");
     return {
       id: String(slug), slug: String(slug), name: String(name), brand, brandSlug,
+      releaseYear, ramGb: typeof ram === "number" ? ram : null,
+      storageOptions: Array.isArray(storage) ? storage : [],
+      socSlug: field(row, "soc") || "",
+      batteryMah: typeof field(row, "battery_mah") === "number" ? field(row, "battery_mah") : null,
+      displaySize: typeof field(row, "display.size_inch") === "number" ? field(row, "display.size_inch") : null,
+      msrpUsd: typeof field(row, "msrp_usd") === "number" ? field(row, "msrp_usd") : null,
+      priceIdr: null,
       releaseYear, provider: "techapi", variantLabel, specs: {},
       source: { name:"TechAPI", urls:[], checkedAt:"-", status:"unverified" }
     };
@@ -181,6 +211,9 @@ function mapRemoteSpecs(detail, phone) {
   set("benchmark","geekbench_multi","-"); set("benchmark","3dmark","-"); set("benchmark","battery_score","-");
 
   phone.specs = specs;
+  phone.remoteDetail = detail;
+  phone.score = detail.score || null;
+  phone.priceUsd = typeof detail.msrp_usd === "number" ? detail.msrp_usd : null;
   phone.source = {
     name:"TechAPI", urls:Array.isArray(detail.source_urls) ? detail.source_urls : [],
     checkedAt:(detail.updated_at || detail.created_at || "").slice(0,10) || "-",
@@ -460,6 +493,8 @@ async function init() {
 
     restoreFromUrl();
     render();
+    window.__komparasiApp = { state, render, addPhone, removePhone, selectedPhones, mapRemoteSpecs };
+    if (typeof window.initExtendedFeatures === "function") window.initExtendedFeatures();
   } catch (error) {
     console.error(error);
     $("#catalogStatus").textContent = "Data lokal tidak dapat dimuat.";
