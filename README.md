@@ -24,8 +24,8 @@ Jika endpoint TechAPI tidak tersedia, contoh lokal tetap dapat digunakan. Katalo
 - Menampilkan model dasar saja; varian penyimpanan/RAM yang duplikat tidak memenuhi daftar pencarian.
 - Maksimal dua belas saran ditampilkan per pencarian, diurutkan berdasarkan kecocokan nama dan tahun rilis.
 - Maksimal tiga perangkat dipilih untuk perbandingan bersamaan.
-- Halaman katalog dengan filter merek, tahun, RAM minimal, chipset, serta rentang harga Indonesia ketika snapshot IDR tersedia.
-- Halaman detail smartphone dengan sumber per-field, tanggal pembaruan, skor kategori, gambar berlisensi bila tersedia, pemilih varian, harga toko Indonesia, dan riwayat snapshot harga mingguan jika tersedia.
+- Halaman katalog dengan filter merek, tahun, RAM minimal, chipset, serta rentang harga marketplace Indonesia ketika snapshot DPrice IDR tersedia.
+- Halaman detail smartphone dengan sumber per-field, tanggal pembaruan, skor kategori, gambar berlisensi bila tersedia, pemilih varian, harga toko Indonesia, MSRP global dalam USD beserta estimasi IDR, dan riwayat snapshot harga mingguan jika tersedia.
 - Favorit dan riwayat dilihat disimpan di localStorage per browser.
 - Rekomendasi berdasarkan skor kategori TechAPI pada kandidat terbatas, dengan filter anggaran ketika data harga IDR tersedia; bukan peringkat seluruh katalog atau benchmark independen.
 - Snapshot benchmark mentah hanya ditampilkan jika metadata suite/version, platform, unit, tanggal, dan sumber lengkap; skor kategori TechAPI tidak dianggap sebagai AnTuTu/Geekbench/3DMark.
@@ -38,7 +38,7 @@ Jika endpoint TechAPI tidak tersedia, contoh lokal tetap dapat digunakan. Katalo
 - Dark/light mode disimpan di localStorage.
 - Status verifikasi, sumber dan tanggal pembaruan data ditampilkan pada header perangkat.
 - Nilai yang tidak tersedia ditampilkan sebagai tanda strip (-).
-- Harga MSRP USD dari provider tidak diubah menjadi harga pasar Indonesia. Filter harga dan riwayat hanya aktif untuk observasi IDR yang bersumber; harga yang belum ada tetap `-`. Status garansi resmi tetap `-` tanpa sumber lokal yang sesuai.
+- Harga marketplace lokal dan MSRP global dipisahkan. MSRP USD dari TechAPI ditampilkan sebagai harga rilis referensi dan dikonversi menjadi estimasi IDR memakai kurs referensi USD/IDR bertanggal dari Frankfurter. Konversi ini bukan harga transaksi, harga checkout Indonesia, atau estimasi total impor. Filter harga dan riwayat marketplace hanya aktif untuk observasi IDR dari DPrice.
 
 ## Provider katalog
 
@@ -79,13 +79,14 @@ File utama:
 - `data/providers.json`: registry provider, status akses, endpoint, lisensi, dan secret name (bukan API key).
 - `data/source-policy.json`: urutan prioritas dan kebijakan konflik.
 - `data/catalog-index.json`: snapshot katalog ringkas dari TechAPI; frontend memakainya lebih dulu dan fallback ke static API jika snapshot kosong.
-- `data/prices.json`: snapshot penawaran harga Indonesia dalam IDR.
-- `data/price-watchlist.json`: model/varian yang boleh dicari harganya. Default kosong agar tidak menghabiskan kuota.
+- `data/prices.json`: snapshot penawaran marketplace Indonesia dalam IDR dari DPrice.
+- `data/exchange-rates.json`: snapshot kurs referensi USD/IDR dari Frankfurter.
+- `data/price-watchlist.json`: model/varian yang boleh dicari di DPrice. Default kosong agar tidak menghabiskan kuota.
 - `data/benchmarks.json`: kontrak observasi benchmark. Default kosong sampai sumber resmi/berizin tersedia.
 - `scripts/lib/normalizer.mjs`: validasi nilai, prioritas sumber, dan aturan mata uang.
 - `scripts/providers/techapi.mjs`: adapter katalog smartphone TechAPI.
 - `scripts/providers/dprice.mjs`: adapter harga DPrice opsional.
-- `scripts/build-catalog.mjs` dan `scripts/refresh-prices.mjs`: perintah refresh.
+- `scripts/build-catalog.mjs`, `scripts/refresh-prices.mjs`, dan `scripts/refresh-exchange-rates.mjs`: perintah refresh.
 
 ### Provider yang aktif dan yang menunggu akses
 
@@ -93,11 +94,15 @@ File utama:
 |---|---|---|
 | TechAPI | Katalog dan spesifikasi smartphone | Aktif, static JSON, tanpa API key, CC BY-SA 4.0 |
 | DPrice | Penawaran dan riwayat harga marketplace Indonesia | Opsional, API key, free tier 1.000 request/hari dan 30 request/menit menurut dokumentasi provider |
+| Frankfurter | Kurs referensi USD/IDR | Aktif, API publik tanpa API key; kurs disertai tanggal sumber |
+| TechAPI MSRP | Harga rilis global USD untuk sebagian model | Aktif jika field `msrp_usd` tersedia; bukan harga retail langsung |
 | Geekbench Browser API | Hasil Geekbench | Belum aktif; API masih development dan key harus diminta |
 | Produsen | Spesifikasi resmi dan dukungan software | Sumber URL manual per-field; tidak ada satu API publik universal |
 | UL 3DMark | Skor 3DMark | Belum aktif; belum ada API publik umum yang diverifikasi untuk integrasi ini |
 
-Dokumentasi provider: [TechAPI](https://github.com/GetTechAPI/TechAPI), [DPrice Developers](https://dprice.id/developers), [Geekbench Browser API](https://www.geekbench.com/api/api.html).
+Dokumentasi provider: [TechAPI](https://github.com/GetTechAPI/TechAPI), [DPrice Developers](https://dprice.id/developers), [Frankfurter](https://frankfurter.dev/), [Geekbench Browser API](https://www.geekbench.com/api/api.html).
+
+API listing harga global GSMArena melalui Anysite tersedia sebagai layanan komersial, tetapi tidak diaktifkan karena paket REST berbayar mulai US$49/bulan. KomparasiHP tidak mengaktifkan layanan tersebut atau mengirim data tanpa konfigurasi biaya yang eksplisit.
 
 ### Harga Indonesia (opsional)
 
@@ -128,6 +133,7 @@ Dengan Node.js 22 (tanpa dependency pihak ketiga):
 
 ```bash
 node scripts/build-catalog.mjs
+node scripts/refresh-exchange-rates.mjs
 node scripts/test-data-engine.mjs
 ```
 
@@ -172,6 +178,7 @@ just-compare/
 │   ├── source-policy.json
 │   ├── catalog-index.json
 │   ├── prices.json
+│   ├── exchange-rates.json
 │   ├── price-watchlist.json
 │   └── benchmarks.json
 ├── scripts/
@@ -180,6 +187,7 @@ just-compare/
 │   ├── providers/dprice.mjs
 │   ├── build-catalog.mjs
 │   ├── refresh-prices.mjs
+│   ├── refresh-exchange-rates.mjs
 │   └── test-data-engine.mjs
 ├── THIRD_PARTY_NOTICES.md
 ├── .nojekyll
@@ -230,7 +238,7 @@ Tiga perangkat contoh dari gambar referensi tetap berstatus **unverified**. Nila
 ## Aturan kualitas data
 
 - Jangan mengisi nilai berdasarkan tebakan. Gunakan - bila tidak diketahui.
-- `msrp_usd` bukan harga Indonesia dan tidak digunakan untuk menghitung harga Rupiah.
+- `msrp_usd` adalah MSRP referensi global dari TechAPI, bukan harga transaksi. Estimasi rupiah memakai kurs referensi USD/IDR Frankfurter dengan tanggal kurs yang ditampilkan; estimasi ini tidak termasuk pajak, bea masuk, ongkir, atau selisih kurs bank.
 - Status resmi Indonesia, TKDN, garansi distributor, PWM, video, focal length, autofocus, UFS, benchmark mentah, dan informasi lain yang tidak disediakan sumber akan tetap -.
 - Status `verified` mengikuti metadata record TechAPI. Tanggal `updated_at` ditampilkan sebagai tanggal pembaruan dataset, bukan klaim bahwa semua field diperiksa pada tanggal tersebut.
 - Komparasi menampilkan sumber dan tanggal di setiap sel yang memiliki metadata. Harga marketplace berstatus observasi belum terverifikasi sampai pembelian/checkout diperiksa pengguna.
