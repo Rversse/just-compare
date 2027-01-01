@@ -184,11 +184,11 @@ export async function refreshDPrice() {
       for (const query of searchQueries) {
         try {
           if (requests) await pause(2100);
+          requests++;
           const search = await apiGet(
             "/products?query=" + encodeURIComponent(query) + "&product_type=smartphone",
             apiKey
           );
-          requests++;
           const products = extractItems(search);
           const matches = products.map(product => ({
             product,
@@ -223,11 +223,11 @@ export async function refreshDPrice() {
       }
 
       await pause(2100);
+      requests++;
       const offerPayload = await apiGet(
         "/products/" + encodeURIComponent(String(productId)) + "/offers?condition=new",
         apiKey
       );
-      requests++;
       const offers = extractItems(offerPayload).filter(offer => {
         const condition = String(offer.listing_condition || "new").toLowerCase();
         return condition === "new" &&
