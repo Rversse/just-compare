@@ -39,9 +39,23 @@ const price = normalizePriceObservation({
 });
 assert.equal(price.currency, "IDR");
 assert.equal(price.minPrice, 12000000);
+const usdReference = normalizePriceObservation({
+  phoneId: "samsung-galaxy-s25",
+  currency: "USD",
+  minPrice: 799,
+  maxPrice: 799,
+  observedAt: "2027-01-01T00:00:00.000Z",
+  provider: "techapi",
+  priceType: "msrp"
+});
+assert.equal(usdReference.currency, "USD");
+assert.equal(usdReference.priceType, "msrp");
 assert.throws(() => normalizePriceObservation({
-  phoneId:"sample",currency:"USD",minPrice:100,observedAt:"2027-01-01",provider:"test"
-}), /IDR/);
+  phoneId:"sample",currency:"US",minPrice:100,observedAt:"2027-01-01",provider:"test"
+}), /ISO 4217/);
+assert.throws(() => normalizePriceObservation({
+  phoneId:"sample",currency:"USD",minPrice:100,maxPrice:90,observedAt:"2027-01-01",provider:"test"
+}), /maxPrice/);
 
 
 let historyRecord = { history: [] };
@@ -106,4 +120,4 @@ assert.equal(
   "explicit matching variant label can be accepted"
 );
 
-console.log("Data engine tests passed: TechAPI filters, source precedence, conflict retention, IDR validation, bounded price history, and exact RAM/storage offer matching.");
+console.log("Data engine tests passed: TechAPI filters, source precedence, multi-currency price normalization, bounded price history, and exact RAM/storage offer matching.");
