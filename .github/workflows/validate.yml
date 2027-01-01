@@ -25,6 +25,8 @@ jobs:
           node --check scripts/lib/normalizer.mjs
           node --check scripts/providers/techapi.mjs
           node --check scripts/providers/dprice.mjs
+          node --check scripts/providers/price-watchlist.mjs
+          node --check scripts/build-price-watchlist.mjs
           node --check scripts/build-catalog.mjs
           node --check scripts/refresh-prices.mjs
           node --check scripts/refresh-exchange-rates.mjs
