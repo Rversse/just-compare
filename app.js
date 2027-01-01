@@ -212,7 +212,7 @@ function getMetric(value) {
 function isDifferent(values) {
   const displayed = values.map(displayValue);
   const known = displayed.filter(value => value !== "-" && value !== "Memuat…");
-  return known.length > 1 && (new Set(known).size > 1 || displayed.includes("-"));
+  return known.length > 0 && (new Set(known).size > 1 || displayed.includes("-"));
 }
 function findBestIndexes(values, better) {
   if (!better || !["higher", "lower"].includes(better)) return [];
