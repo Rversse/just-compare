@@ -22,20 +22,21 @@
       <div>
         <p class="eyebrow">ALAT PERBANDINGAN SMARTPHONE</p>
         <h1>Bandingkan spesifikasi HP</h1>
-        <p class="intro-copy">Pilih hingga tiga perangkat untuk melihat perbedaan spesifikasi secara berdampingan.</p>
+        <p class="intro-copy">Cari dari katalog berbagai merek. Bandingkan hingga tiga perangkat sekaligus.</p>
       </div>
       <div class="selection-count" id="selectionCount">0 / 3 HP dipilih</div>
     </section>
 
     <section class="picker panel" aria-labelledby="pickerTitle">
       <div class="section-heading">
-        <div><h2 id="pickerTitle">Pilih perangkat</h2><p>Cari nama atau merek HP.</p></div>
+        <div><h2 id="pickerTitle">Pilih perangkat</h2><p>Cari nama model atau merek HP. Varian memori bisa muncul sebagai pilihan terpisah.</p></div>
       </div>
       <div class="search-wrap">
         <span aria-hidden="true">⌕</span>
         <input id="phoneSearch" type="search" placeholder="Cari HP, misalnya vivo..." autocomplete="off" aria-label="Cari HP">
         <button id="clearSearch" class="clear-search" type="button" aria-label="Hapus pencarian">×</button>
       </div>
+      <p id="catalogStatus" class="catalog-status" role="status" aria-live="polite">Memuat data katalog…</p>
       <div id="phoneOptions" class="phone-options" aria-live="polite"></div>
       <div id="selectedPhones" class="selected-phones"></div>
     </section>
@@ -48,12 +49,12 @@
       <div id="compareRoot" class="table-shell">
         <div class="empty-state"><div class="empty-icon">▤</div><strong>Belum ada perangkat dipilih</strong><p>Pilih satu atau lebih HP di bagian atas.</p></div>
       </div>
-      <p class="legend"><span class="legend-swatch"></span> Nilai terbaik pada baris yang dapat dibandingkan secara numerik. Hasil bergantung pada data yang tersedia.</p>
+      <p class="legend"><span class="legend-swatch"></span> Highlight menunjukkan nilai tertinggi/terendah pada metrik yang bisa dibandingkan, bukan penilaian kualitas absolut.</p>
     </section>
 
     <footer class="footer">
-      <span>KomparasiHP · Data dapat berbeda menurut wilayah dan varian.</span>
-      <span>Periksa sumber sebelum membeli.</span>
+      <span>KomparasiHP · Harga dan status resmi Indonesia hanya ditampilkan bila ada sumber yang sesuai.</span>
+      <span>Data perangkat: <a href="https://github.com/GetTechAPI/TechAPI" target="_blank" rel="noopener noreferrer">TechAPI</a> · CC BY-SA 4.0</span>
     </footer>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
