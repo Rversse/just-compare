@@ -11,7 +11,8 @@ const FAMILIAR_BRANDS = new Set([
 const MIN_YEAR = 2018;
 const OUTPUT_FIELDS = [
   "slug", "name", "brand", "year", "base_model_slug", "ram_gb",
-  "storage_options_gb", "soc", "battery_mah", "display.size_inch", "msrp_usd"
+  "storage_options_gb", "soc", "battery_mah", "display.size_inch", "msrp_usd",
+  "verified", "release_date", "source_urls"
 ];
 
 async function getJson(url, headers = {}) {
@@ -49,7 +50,7 @@ export function normalizeSearchIndex(index) {
     const brand = String(value(row, positions, "brand") || "").toLowerCase();
     const year = Number(value(row, positions, "year"));
     if (!slug || !name || !FAMILIAR_BRANDS.has(brand)) continue;
-    if (!Number.isInteger(year) || year < MIN_YEAR || !isReadableModelName(name)) continue;
+    if (!Number.isInteger(year) || year < MIN_YEAR || year > new Date().getFullYear() || !isReadableModelName(name)) continue;
     if (seenVariantSlugs.has(String(slug))) continue;
     seenVariantSlugs.add(String(slug));
 
@@ -57,7 +58,8 @@ export function normalizeSearchIndex(index) {
   }
 
   if (rows.length === 0) throw new Error("Tidak ada record smartphone yang lolos filter; snapshot lama dipertahankan.");
-  return { fields: OUTPUT_FIELDS, rows };
+  const availableFields = OUTPUT_FIELDS.filter(field => positions.has(field));
+  return { fields: availableFields, rows: rows.map(row => row.filter((_, index) => availableFields.includes(OUTPUT_FIELDS[index]))) };
 }
 
 export async function refreshTechApiCatalog({ force = false } = {}) {
