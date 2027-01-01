@@ -1,7 +1,7 @@
 const DEFAULT_MAX_ITEMS = 40;
 const MIN_YEAR = 2018;
 const LOCAL_BRAND_PRIORITY = [
-  "apple","samsung","xiaomi","redmi","poco","oppo","vivo","realme",
+  "samsung","apple","xiaomi","redmi","poco","oppo","vivo","realme",
   "infinix","tecno","asus","honor","google","motorola","huawei",
   "nothing","oneplus","iqoo","itel","sony","nokia"
 ];
@@ -19,18 +19,52 @@ function humanizeBrand(value) {
   return names[brand.toLowerCase()] || brand;
 }
 
+function stripBrandPrefix(value, brand) {
+  const brandName = humanizeBrand(brand);
+  return value.toLowerCase().startsWith(brandName.toLowerCase() + " ")
+    ? value.slice(brandName.length).trim()
+    : value;
+}
+
 export function normalizePriceSearchName(name, brand) {
   let value = String(name || "").trim();
-  value = value.split("/")[0].replace(/\s*\((?:Huawei|Judy|Changxiang|China|Global|India|Europe|USA)[^)]*\)/gi, " ");
   value = value
-    .replace(/\b\d{2,4}\s*(?:gb|tb)\b/gi, " ")
-    .replace(/\b(?:dual\s*sim|td-lte|lte|cn|global|india|europe|usa|5g\s*nr)\b/gi, " ")
-    .replace(/\b[A-Z]{2,5}-[A-Z0-9-]{2,}\b/g, " ")
-    .replace(/\s+/g, " ")
+    .replace(/\\s*\\((?:Apple|Huawei|Judy|Changxiang|China|Global|India|Europe|USA)[^)]*\\)/gi, " ")
+    .replace(/\\b\\d+(?:[.,]\\d+)?\\s*(?:gb|tb)\\b/gi, " ")
+    .replace(/\\b(?:dual\\s*sim|td-lte|lte|cn|global|india|europe|usa|5g\\s*nr)\\b/gi, " ")
+    .replace(/\\b[A-Z]{1,3}\\d{3,5}[A-Z]?\\b/g, " ")
+    .replace(/\\b[A-Z]{2,5}-[A-Z0-9-]{2,}\\b/g, " ")
+    .replace(/\\s+/g, " ")
     .trim();
-  const brandName = humanizeBrand(brand);
-  if (value.toLowerCase().startsWith(brandName.toLowerCase() + " ")) value = value.slice(brandName.length).trim();
+  value = stripBrandPrefix(value, brand);
   return value;
+}
+
+function modelGroupKey(model, brand, year) {
+  // Connectivity labels and regional SKUs describe variants, not a separate base model.
+  const identity = model.toLowerCase()
+    .replace(/\\b(?:4g|5g)\\b/g, " ")
+    .replace(/\\s+/g, " ")
+    .trim();
+  return brand.toLowerCase() + ":" + identity + ":" + year;
+}
+
+function candidateQuality(candidate) {
+  return [
+    candidate.verified === true ? 1 : 0,
+    candidate.isCanonicalSlug ? 1 : 0,
+    -candidate.model.length,
+    -candidate.phoneId.length
+  ];
+}
+
+function compareQuality(a, b) {
+  const left = candidateQuality(a);
+  const right = candidateQuality(b);
+  for (let index = 0; index < left.length; index++) {
+    if (left[index] !== right[index]) return right[index] - left[index];
+  }
+  return a.model.localeCompare(b.model, "en");
 }
 
 export function buildAutomaticPriceWatchlist(index, { maxItems = DEFAULT_MAX_ITEMS } = {}) {
@@ -66,19 +100,18 @@ export function buildAutomaticPriceWatchlist(index, { maxItems = DEFAULT_MAX_ITE
 
     const cleanName = normalizePriceSearchName(name, brandRaw);
     if (cleanName.length < 3 || /^[A-Z0-9_-]{2,10}$/.test(cleanName)) continue;
-    const storageValues = storageOptions.map(Number).filter(value => Number.isFinite(value) && value > 0);
+    const storageValues = storageOptions.map(Number).filter(number => Number.isFinite(number) && number > 0);
     if (!storageValues.length) continue;
-    const preferredStorage = [256,128,512,64,1024].find(value => storageValues.includes(value)) ||
+    const preferredStorage = [256,128,512,64,1024,2048].find(number => storageValues.includes(number)) ||
       Math.min(...storageValues);
     const brand = humanizeBrand(brandRaw);
-    const key = brandKey + ":" + cleanName.toLowerCase() + ":" + year;
-    if (candidates.has(key)) continue;
-
-    candidates.set(key, {
-      phoneId: String(slug),
+    const key = modelGroupKey(cleanName, brandRaw, year);
+    const candidate = {
+      phoneId: String(baseSlug),
       brand,
+      brandKey,
       model: cleanName,
-      query: (brand + " " + cleanName).replace(/\s+/g, " ").trim(),
+      query: (brand + " " + cleanName).replace(/\\s+/g, " ").trim(),
       variant: {
         ramGb,
         storageGb: preferredStorage,
@@ -86,18 +119,42 @@ export function buildAutomaticPriceWatchlist(index, { maxItems = DEFAULT_MAX_ITE
       },
       releaseYear: year,
       verified: positions.has("verified") ? value(row, "verified") === true : null,
+      isCanonicalSlug: String(slug) === String(baseSlug),
       source: "techapi"
-    });
+    };
+    const current = candidates.get(key);
+    if (!current || compareQuality(candidate, current) < 0) candidates.set(key, candidate);
   }
 
-  return [...candidates.values()]
-    .sort((a,b) =>
-      Number(b.verified === true) - Number(a.verified === true) ||
-      LOCAL_BRAND_PRIORITY.indexOf(a.brand.toLowerCase()) - LOCAL_BRAND_PRIORITY.indexOf(b.brand.toLowerCase()) ||
-      b.releaseYear - a.releaseYear ||
-      a.model.localeCompare(b.model, "en")
-    )
-    .slice(0, maxItems);
+  // Select round-robin by brand so a single brand cannot consume the entire 40-item watchlist.
+  const byBrand = new Map();
+  for (const candidate of candidates.values()) {
+    if (!byBrand.has(candidate.brandKey)) byBrand.set(candidate.brandKey, []);
+    byBrand.get(candidate.brandKey).push(candidate);
+  }
+  for (const items of byBrand.values()) items.sort((a,b) =>
+    Number(b.verified === true) - Number(a.verified === true) ||
+    b.releaseYear - a.releaseYear ||
+    a.model.localeCompare(b.model, "en")
+  );
+
+  const orderedBrands = LOCAL_BRAND_PRIORITY.filter(brand => byBrand.has(brand));
+  const selected = [];
+  let depth = 0;
+  while (selected.length < maxItems) {
+    let added = false;
+    for (const brand of orderedBrands) {
+      const candidate = byBrand.get(brand)?.[depth];
+      if (!candidate) continue;
+      selected.push(candidate);
+      added = true;
+      if (selected.length >= maxItems) break;
+    }
+    if (!added) break;
+    depth++;
+  }
+
+  return selected.map(({ brandKey, isCanonicalSlug, ...item }) => item);
 }
 
 export const MAX_AUTOMATIC_WATCHLIST_ITEMS = DEFAULT_MAX_ITEMS;
