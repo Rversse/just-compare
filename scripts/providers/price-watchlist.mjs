@@ -32,8 +32,9 @@ export function normalizePriceSearchName(name, brand) {
     .replace(/\s*\((?:Apple|Huawei|Judy|Changxiang|China|Global|India|Europe|USA)[^)]*\)/gi, " ")
     .replace(/\b\d+(?:[.,]\d+)?\s*(?:gb|tb)\b/gi, " ")
     .replace(/\b(?:dual\s*sim|td-lte|lte|cn|global|india|europe|usa|5g\s*nr)\b/gi, " ")
-    .replace(/\b[A-Z]{1,3}\d{3,5}[A-Z]?\b/g, " ")
     .replace(/\b[A-Z]{2,5}-[A-Z0-9-]{2,}\b/g, " ")
+    .replace(/\b[A-Z]{1,3}\d{3,5}[A-Z]?\b/g, " ")
+    .replace(/\b[A-Z]{2,5}-\b/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   value = stripBrandPrefix(value, brand);
