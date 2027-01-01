@@ -852,7 +852,23 @@ document.addEventListener("DOMContentLoaded", init);
       try{const parsed=new URL(offer.outUrl||"");if(parsed.hostname==="dprice.id"&&parsed.pathname.startsWith("/out/"))url=parsed.href;}catch{}
       return '<div class="price-offer"><div><strong>'+safeText(offer.storeName||"-")+'</strong><small>'+safeText(offer.platform||"-")+'</small></div><b>'+safeText(app.formatIDR(offer.price))+'</b>'+(url?'<a href="'+safeText(url)+'" target="_blank" rel="noopener noreferrer">Lihat penawaran</a>':'')+'</div>';
     }).join("");
-    return '<section class="price-detail panel"><div class="price-detail-heading"><div><p class="eyebrow">HARGA INDONESIA · DPPRICE</p><h2>Mulai '+safeText(app.formatIDR(price.minPrice))+'</h2><p class="field-note">Rentang '+safeText(app.formatIDR(price.minPrice))+' – '+safeText(app.formatIDR(price.maxPrice))+' · '+Number(price.offerCount||0)+' penawaran</p></div><span class="price-observed">Diamati '+safeText(String(price.observedAt||"").slice(0,10)||"-")+'</span></div><div class="price-offers-list">'+offers+'</div><p class="field-note">Harga listing dapat berubah dan belum termasuk ongkir/voucher. Periksa harga akhir di marketplace. DPrice dapat memperoleh komisi dari sebagian tautan keluar.</p></section>';
+    const history=(Array.isArray(price.history)?price.history:[]).filter(point=>Number.isFinite(point.minPrice)&&point.minPrice>0).slice(-52);
+    let chart="";
+    if(history.length>=2){
+      const values=history.map(point=>point.minPrice);
+      const min=Math.min(...values),max=Math.max(...values),range=max-min||1;
+      const coords=history.map((point,index)=>{
+        const x=12+(index/(history.length-1))*376;
+        const y=104-((point.minPrice-min)/range)*76;
+        return {x:Number(x.toFixed(1)),y:Number(y.toFixed(1))};
+      });
+      const points=coords.map(point=>point.x+","+point.y).join(" ");
+      const dots=coords.map(point=>'<circle cx="'+point.x+'" cy="'+point.y+'" r="3" />').join("");
+      chart='<div class="price-history"><div class="price-history-heading"><strong>Riwayat snapshot KomparasiHP</strong><small>'+history.length+' titik · maksimal 52 minggu</small></div><svg viewBox="0 0 400 120" role="img" aria-label="Grafik riwayat harga terendah dari snapshot mingguan KomparasiHP"><line x1="12" y1="104" x2="388" y2="104" /><polyline points="'+points+'" />'+dots+'</svg><div class="price-history-range"><span>Terendah '+safeText(app.formatIDR(min))+'</span><span>Tertinggi '+safeText(app.formatIDR(max))+'</span></div></div>';
+    }else{
+      chart='<p class="field-note price-history-empty">Riwayat harga akan terbentuk setelah beberapa siklus pembaruan mingguan. Saat ini baru ada '+history.length+' titik.</p>';
+    }
+    return '<section class="price-detail panel"><div class="price-detail-heading"><div><p class="eyebrow">HARGA INDONESIA · DPPRICE</p><h2>Mulai '+safeText(app.formatIDR(price.minPrice))+'</h2><p class="field-note">Rentang '+safeText(app.formatIDR(price.minPrice))+' – '+safeText(app.formatIDR(price.maxPrice))+' · '+Number(price.offerCount||0)+' penawaran</p></div><span class="price-observed">Diamati '+safeText(String(price.observedAt||"").slice(0,10)||"-")+'</span></div>'+chart+'<div class="price-offers-list">'+offers+'</div><p class="field-note">Harga listing dapat berubah dan belum termasuk ongkir/voucher. Riwayat di atas berasal dari snapshot mingguan KomparasiHP, bukan seluruh histori listing DPrice. Periksa harga akhir di marketplace. DPrice dapat memperoleh komisi dari sebagian tautan keluar.</p></section>';
   }
   function benchmarkDetailMarkup(phoneId) {
     const observations=(app.state.benchmarkData?.observations||[]).filter(item=>item.phoneId===phoneId&&Number.isFinite(item.score)&&item.suiteVersion&&item.platform&&item.sourceUrl);
