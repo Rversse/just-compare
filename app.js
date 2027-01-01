@@ -141,7 +141,7 @@ function displayCatalogModelName(name, brandSlug) {
   const clean = normalizeCatalogModelName(name, brandSlug);
   if (!clean) return String(name || "").trim();
   const title = clean.split(" ").map((word, index) => {
-    const special = { rog:"ROG", 5g:"5G", 4g:"4G", fe:"FE", se:"SE", xr:"XR", xs:"XS", gt:"GT", neo:"Neo", pro:"Pro", plus:"Plus", max:"Max", ultra:"Ultra", lite:"Lite", edge:"Edge", fold:"Fold", flip:"Flip", air:"Air", note:"Note", play:"Play", mini:"Mini" };
+    const special = { rog:"ROG", "5g":"5G", "4g":"4G", fe:"FE", se:"SE", xr:"XR", xs:"XS", gt:"GT", neo:"Neo", pro:"Pro", plus:"Plus", max:"Max", ultra:"Ultra", lite:"Lite", edge:"Edge", fold:"Fold", flip:"Flip", air:"Air", note:"Note", play:"Play", mini:"Mini" };
     if (/^[as]\d{1,3}$/.test(word)) return word.toUpperCase();
     return special[word] || (index === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word);
   }).join(" ");
