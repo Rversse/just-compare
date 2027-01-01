@@ -27,7 +27,7 @@ function stripBrandPrefix(value, brand) {
 }
 
 export function normalizePriceSearchName(name, brand) {
-  let value = String(name || "").trim();
+  let value = String(name || "").trim().split("/")[0].trim();
   value = value
     .replace(/\s*\((?:Apple|Huawei|Judy|Changxiang|China|Global|India|Europe|USA)[^)]*\)/gi, " ")
     .replace(/\b\d+(?:[.,]\d+)?\s*(?:gb|tb)\b/gi, " ")
