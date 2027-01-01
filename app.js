@@ -16,6 +16,7 @@ const state = {
   detailPending: new Set(), catalogError: "",
   providerRegistry: null,
   priceData: { status: "not-configured", observations: [] },
+  exchangeRate: { status: "not-configured", base: "USD", quote: "IDR", rate: null, date: null },
   benchmarkData: { status: "not-configured", observations: [] }
 };
 
@@ -62,6 +63,42 @@ async function loadPriceSnapshot() {
     console.info("Snapshot harga Indonesia belum tersedia.", error);
     state.priceData = { status: "not-configured", observations: [] };
   }
+}
+
+async function loadExchangeRateSnapshot() {
+  try {
+    const response = await fetch("./data/exchange-rates.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    if (data.base !== "USD" || data.quote !== "IDR" || !Number.isFinite(data.rate) || data.rate <= 0) {
+      throw new Error("Format kurs USD/IDR tidak valid.");
+    }
+    state.exchangeRate = { ...data, status: "snapshot" };
+  } catch (error) {
+    console.info("Snapshot kurs USD/IDR belum tersedia.", error);
+  }
+}
+
+function refreshLiveExchangeRate() {
+  fetch("https://api.frankfurter.dev/v2/rate/usd/idr", {
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000)
+  }).then(response => {
+    if (!response.ok) throw new Error("Frankfurter HTTP " + response.status);
+    return response.json();
+  }).then(data => {
+    if (data.base !== "USD" || data.quote !== "IDR" || !Number.isFinite(data.rate) || data.rate <= 0) {
+      throw new Error("Respons kurs Frankfurter tidak valid.");
+    }
+    state.exchangeRate = {
+      status: "live", provider: "frankfurter", base: data.base, quote: data.quote,
+      rate: data.rate, date: data.date, fetchedAt: new Date().toISOString()
+    };
+    render();
+    if (typeof window.refreshExtendedFeatures === "function") window.refreshExtendedFeatures();
+  }).catch(error => {
+    console.info("Kurs live tidak tersedia; memakai snapshot terakhir jika ada.", error);
+  });
 }
 
 async function loadBenchmarkSnapshot() {
@@ -351,7 +388,43 @@ function formatIDR(value) {
   }).format(value);
 }
 
+function getGlobalReferencePrice(phoneId) {
+  const phone = state.data?.phones?.find(item => item.id === phoneId);
+  const amountUsd = phone?.msrpUsd ?? phone?.priceUsd;
+  if (!Number.isFinite(amountUsd) || amountUsd <= 0) return null;
+  const rate = state.exchangeRate?.rate;
+  return {
+    amount: amountUsd, currency: "USD",
+    idrAmount: Number.isFinite(rate) && rate > 0 ? Math.round(amountUsd * rate) : null,
+    rate, rateDate: state.exchangeRate?.date || null,
+    provider: "TechAPI", sourceUrl: "https://github.com/GetTechAPI/TechAPI",
+    checkedAt: phone?.source?.checkedAt || "-"
+  };
+}
+
+function formatGlobalReferencePrice(reference) {
+  if (!reference) return "-";
+  const usd = new Intl.NumberFormat("en-US", {
+    style: "currency", currency: "USD", maximumFractionDigits: 0
+  }).format(reference.amount);
+  if (!Number.isFinite(reference.idrAmount)) return usd + " · MSRP global";
+  const idr = formatIDR(reference.idrAmount);
+  const date = reference.rateDate ? " · kurs " + reference.rateDate : "";
+  return usd + " (≈ " + idr + date + ")";
+}
+
 function getValue(phone, categoryId, itemId) {
+  if (categoryId === "umum" && itemId === "global_msrp") {
+    const reference = getGlobalReferencePrice(phone.id);
+    if (reference) {
+      return {
+        display: formatGlobalReferencePrice(reference),
+        numeric: reference.amount, source: "TechAPI MSRP",
+        checkedAt: reference.checkedAt, sourceUrl: reference.sourceUrl,
+        comparisonGroup: "MSRP:USD"
+      };
+    }
+  }
   if (categoryId === "umum" && itemId === "price") {
     const observation = getPriceObservation(phone.id);
     if (observation && Number.isFinite(observation.minPrice)) {
@@ -624,27 +697,34 @@ async function init() {
   bindEvents();
   try {
     state.data = await loadPhoneData();
-    await Promise.all([loadProviderRegistry(), loadPriceSnapshot(), loadBenchmarkSnapshot()]);
-    $("#catalogStatus").textContent = "Data contoh lokal siap. Memuat snapshot katalog…";
-    // Render data lokal tanpa menyentuh query URL, karena URL mungkin berisi slug
-    // dari katalog jarak jauh yang belum selesai dimuat.
+    await Promise.all([loadProviderRegistry(), loadPriceSnapshot(), loadExchangeRateSnapshot(), loadBenchmarkSnapshot()]);
+    $("#catalogStatus").textContent = "Data contoh lokal siap. Memuat katalog…";
+    // Mount navigasi dan tampilan dari data lokal terlebih dahulu.
+    // Tab tidak lagi menunggu respons katalog eksternal.
     renderOptions();
     renderSelectedChips();
     renderTable();
+    window.__komparasiApp = {
+      state, render, addPhone, removePhone, selectedPhones, mapRemoteSpecs,
+      getPriceObservation, getGlobalReferencePrice, getBenchmarkObservation,
+      formatIDR, formatGlobalReferencePrice
+    };
+    if (typeof window.initExtendedFeatures === "function") window.initExtendedFeatures();
+    refreshLiveExchangeRate();
 
     try {
       await loadRemoteCatalog();
       $("#phoneSearch").placeholder = "Cari semua merek atau model HP…";
+      if (typeof window.refreshExtendedFeatures === "function") window.refreshExtendedFeatures();
     } catch (error) {
       console.error("Katalog TechAPI tidak dapat dimuat:", error);
       state.catalogError = error.message;
-      $("#catalogStatus").textContent = "Katalog eksternal tidak tersedia. Tiga contoh lokal tetap dapat digunakan.";
+      $("#catalogStatus").textContent = "Katalog eksternal tidak tersedia. Data lokal tetap dapat digunakan.";
+      if (typeof window.refreshExtendedFeatures === "function") window.refreshExtendedFeatures();
     }
 
     restoreFromUrl();
     render();
-    window.__komparasiApp = { state, render, addPhone, removePhone, selectedPhones, mapRemoteSpecs, getPriceObservation, getBenchmarkObservation, formatIDR };
-    if (typeof window.initExtendedFeatures === "function") window.initExtendedFeatures();
   } catch (error) {
     console.error(error);
     $("#catalogStatus").textContent = "Data lokal tidak dapat dimuat.";
@@ -708,9 +788,14 @@ document.addEventListener("DOMContentLoaded", init);
     compare.id="compareView"; compare.className="compare-view";
     while(main.firstChild)compare.append(main.firstChild);
     main.append(compare);
-    const nav=document.createElement("nav"); nav.className="main-nav"; nav.setAttribute("aria-label","Navigasi utama");
-    nav.innerHTML='<div class="main-nav-inner"><a class="nav-tab" href="?view=compare" data-feature-view="compare">Komparasi</a><a class="nav-tab" href="?view=explore" data-feature-view="explore">Jelajahi HP</a><a class="nav-tab" href="?view=recommendations" data-feature-view="recommendations">Rekomendasi</a><a class="nav-tab" href="?view=library" data-feature-view="library">Favorit & riwayat</a></div>';
-    $(".topbar").insertAdjacentElement("afterend",nav);
+    let nav=$(".main-nav");
+    if(!nav) {
+      nav=document.createElement("nav");
+      nav.className="main-nav";
+      nav.setAttribute("aria-label","Navigasi utama");
+      nav.innerHTML='<div class="main-nav-inner"><a class="nav-tab" href="?view=compare" data-feature-view="compare">Komparasi</a><a class="nav-tab" href="?view=explore" data-feature-view="explore">Jelajahi HP</a><a class="nav-tab" href="?view=recommendations" data-feature-view="recommendations">Rekomendasi</a><a class="nav-tab" href="?view=library" data-feature-view="library">Favorit & riwayat</a></div>';
+      $(".topbar").insertAdjacentElement("afterend",nav);
+    }
     const explore=page("exploreView");
     explore.innerHTML='<div class="feature-heading"><div><p class="eyebrow">KATALOG SMARTPHONE</p><h1>Jelajahi HP</h1><p class="feature-muted">Saring model berdasarkan merek, tahun rilis, RAM, dan chipset.</p></div><span id="exploreCount" class="count-pill">Memuat katalog…</span></div><section class="panel filter-panel"><div class="filter-grid"><label>Nama model<input id="exploreQuery" type="search" placeholder="Cari nama HP…"></label><label>Merek<select id="filterBrand"><option value="">Semua merek</option></select></label><label>Tahun rilis<select id="filterYear"><option value="">Semua tahun</option></select></label><label>RAM minimal<select id="filterRam"><option value="">Semua RAM</option><option value="4">4 GB</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="12">12 GB</option><option value="16">16 GB</option></select></label><label>Chipset mengandung<input id="filterChipset" type="search" placeholder="Contoh: Snapdragon"></label><label>Harga minimum (Rp)<input id="filterPriceMin" type="number" min="0" step="10000" placeholder="Tidak dibatasi" disabled></label><label>Harga maksimum (Rp)<input id="filterPriceMax" type="number" min="0" step="10000" placeholder="Tidak dibatasi" disabled></label></div><p id="priceFilterStatus" class="field-note">Filter harga aktif setelah snapshot DPrice tersedia. Harga global USD tidak dikonversi menjadi Rupiah.</p><button id="resetFilters" class="secondary-button" type="button">Reset filter</button></section><div id="exploreResults" class="device-grid" aria-live="polite"></div><div class="load-more-wrap"><button id="loadMoreExplore" class="secondary-button" type="button">Muat lebih banyak</button></div>';
     const recommendations=page("recommendationsView");
@@ -797,7 +882,12 @@ document.addEventListener("DOMContentLoaded", init);
     const fav=isFavorite(phone.id);
     const summary=[typeof phone.ramGb==="number"?phone.ramGb+" GB RAM":"",typeof phone.batteryMah==="number"?phone.batteryMah.toLocaleString("id-ID")+" mAh":"",typeof phone.displaySize==="number"?String(phone.displaySize).replace(".",",")+" inci":""].filter(Boolean).join(" · ");
     const price=app.getPriceObservation(phone.id);
-    const priceHtml=price?'<p class="device-price">Mulai '+safeText(app.formatIDR(price.minPrice))+' <small>· diamati '+safeText(String(price.observedAt||"").slice(0,10)||"-")+'</small></p>':'<p class="device-price unavailable">Harga Indonesia belum tersedia</p>';
+    const globalPrice=app.getGlobalReferencePrice(phone.id);
+    const priceHtml=price
+      ? '<p class="device-price">Harga Indonesia mulai '+safeText(app.formatIDR(price.minPrice))+' <small>· diamati '+safeText(String(price.observedAt||"").slice(0,10)||"-")+'</small></p>'
+      : globalPrice
+        ? '<p class="device-price unavailable">MSRP global '+safeText(app.formatGlobalReferencePrice(globalPrice))+' <small>· referensi, bukan harga toko Indonesia</small></p>'
+        : '<p class="device-price unavailable">Harga belum tersedia</p>';
     return '<article class="device-card"><div class="device-card-top"><span class="device-brand">'+safeText(phone.brand||"Merek tidak diketahui")+'</span><button class="favorite-toggle '+(fav?"is-favorite":"")+'" type="button" data-feature-favorite="'+safeText(phone.id)+'">'+(fav?"★":"☆")+'</button></div><h3>'+safeText(phone.name)+'</h3><p class="device-subtitle">'+safeText([phone.brand,phone.releaseYear||"",phone.variantLabel||""].filter(Boolean).join(" · "))+'</p><p class="device-spec-preview">'+safeText(summary||"Spesifikasi ringkas belum tersedia")+'</p>'+priceHtml+'<div class="device-card-actions"><button class="secondary-button" type="button" data-open-detail="'+safeText(phone.id)+'">Lihat detail</button><button class="primary-button" type="button" data-feature-compare="'+safeText(phone.id)+'">Bandingkan</button></div></article>';
   }
   function renderExplore() {
@@ -846,7 +936,13 @@ document.addEventListener("DOMContentLoaded", init);
   }
   function priceDetailMarkup(phoneId) {
     const price=app.getPriceObservation(phoneId);
-    if(!price)return '<section class="price-detail panel"><div><strong>Harga Indonesia belum tersedia</strong><p class="field-note">Belum ada snapshot DPrice untuk model/varian ini. Harga global tidak dikonversi menjadi Rupiah.</p></div></section>';
+    if(!price) {
+      const global=app.getGlobalReferencePrice(phoneId);
+      const globalNote=global
+        ? '<p class="field-note">MSRP global: '+safeText(app.formatGlobalReferencePrice(global))+'. Nilai ini adalah harga rilis referensi, bukan penawaran toko atau harga checkout Indonesia.</p>'
+        : '<p class="field-note">Belum ada observasi harga marketplace Indonesia atau MSRP global dari sumber.</p>';
+      return '<section class="price-detail panel"><div><strong>Harga marketplace Indonesia belum tersedia</strong>'+globalNote+'</div></section>';
+    }
     const offers=(price.offers||[]).slice(0,8).map(offer=>{
       let url="";
       try{const parsed=new URL(offer.outUrl||"");if(parsed.hostname==="dprice.id"&&parsed.pathname.startsWith("/out/"))url=parsed.href;}catch{}
@@ -868,7 +964,11 @@ document.addEventListener("DOMContentLoaded", init);
     }else{
       chart='<p class="field-note price-history-empty">Riwayat harga akan terbentuk setelah beberapa siklus pembaruan mingguan. Saat ini baru ada '+history.length+' titik.</p>';
     }
-    return '<section class="price-detail panel"><div class="price-detail-heading"><div><p class="eyebrow">HARGA INDONESIA · DPPRICE</p><h2>Mulai '+safeText(app.formatIDR(price.minPrice))+'</h2><p class="field-note">Rentang '+safeText(app.formatIDR(price.minPrice))+' – '+safeText(app.formatIDR(price.maxPrice))+' · '+Number(price.offerCount||0)+' penawaran</p></div><span class="price-observed">Diamati '+safeText(String(price.observedAt||"").slice(0,10)||"-")+'</span></div>'+chart+'<div class="price-offers-list">'+offers+'</div><p class="field-note">Harga listing dapat berubah dan belum termasuk ongkir/voucher. Riwayat di atas berasal dari snapshot mingguan KomparasiHP, bukan seluruh histori listing DPrice. Periksa harga akhir di marketplace. DPrice dapat memperoleh komisi dari sebagian tautan keluar.</p></section>';
+    const global=app.getGlobalReferencePrice(phoneId);
+    const globalNote=global
+      ? '<p class="field-note">Pembanding global: MSRP '+safeText(app.formatGlobalReferencePrice(global))+'. Ini bukan harga toko dan tidak termasuk pajak maupun ongkir impor.</p>'
+      : "";
+    return '<section class="price-detail panel"><div class="price-detail-heading"><div><p class="eyebrow">HARGA INDONESIA · DPPRICE</p><h2>Mulai '+safeText(app.formatIDR(price.minPrice))+'</h2><p class="field-note">Rentang '+safeText(app.formatIDR(price.minPrice))+' – '+safeText(app.formatIDR(price.maxPrice))+' · '+Number(price.offerCount||0)+' penawaran</p>'+globalNote+'</div><span class="price-observed">Diamati '+safeText(String(price.observedAt||"").slice(0,10)||"-")+'</span></div>'+chart+'<div class="price-offers-list">'+offers+'</div><p class="field-note">Harga listing dapat berubah dan belum termasuk ongkir/voucher. Riwayat di atas berasal dari snapshot mingguan KomparasiHP, bukan seluruh histori listing DPrice. Periksa harga akhir di marketplace. DPrice dapat memperoleh komisi dari sebagian tautan keluar.</p></section>';
   }
   function benchmarkDetailMarkup(phoneId) {
     const observations=(app.state.benchmarkData?.observations||[]).filter(item=>item.phoneId===phoneId&&Number.isFinite(item.score)&&item.suiteVersion&&item.platform&&item.sourceUrl);
@@ -894,12 +994,22 @@ document.addEventListener("DOMContentLoaded", init);
     const mapped={...phone,specs:{}};app.mapRemoteSpecs(detail,mapped);
     const sections=app.state.data.categories.map(c=>'<section class="detail-spec-section"><h3>'+safeText(c.name)+'</h3><div class="detail-table-wrap"><table class="detail-spec-table"><tbody>'+c.items.map(i=>{
       const isPrice=c.id==="umum"&&i.id==="price";
+      const isGlobalMsrp=c.id==="umum"&&i.id==="global_msrp";
       const price=isPrice?app.getPriceObservation(phone.id):null;
-      const display=price?"Mulai "+app.formatIDR(price.minPrice):(mapped.specs?.[c.id]?.[i.id]?.display??"-");
-      const source=price?{providerId:"dprice",verificationStatus:"unverified",checkedAt:price.observedAt,sourceUrls:["https://dprice.id"]}:mapped.fieldSources?.[c.id+"."+i.id];
+      const globalMsrp=isGlobalMsrp?app.getGlobalReferencePrice(phone.id):null;
+      const display=price?"Mulai "+app.formatIDR(price.minPrice)
+        :globalMsrp?app.formatGlobalReferencePrice(globalMsrp)
+        :(mapped.specs?.[c.id]?.[i.id]?.display??"-");
+      const source=price?{providerId:"dprice",verificationStatus:"unverified",checkedAt:price.observedAt,sourceUrls:["https://dprice.id"]}
+        :globalMsrp?{providerId:"techapi",name:"TechAPI MSRP",verificationStatus:"unverified",checkedAt:globalMsrp.checkedAt,sourceUrls:[globalMsrp.sourceUrl]}
+        :mapped.fieldSources?.[c.id+"."+i.id];
       return '<tr><th>'+safeText(i.label)+'</th><td>'+safeText(display)+fieldSourceMarkup(source)+'</td></tr>';
     }).join("")+"</tbody></table></div></section>").join("");
-    const usd=typeof detail.msrp_usd==="number"?"US$ "+detail.msrp_usd.toLocaleString("en-US")+" · MSRP global, bukan harga Indonesia":"Harga Indonesia: -";
+    if (typeof detail.msrp_usd === "number") phone.msrpUsd = detail.msrp_usd;
+    const globalReference=app.getGlobalReferencePrice(phone.id);
+    const usd=globalReference
+      ? "MSRP global: "+app.formatGlobalReferencePrice(globalReference)+" · referensi, bukan harga pasar Indonesia"
+      : "MSRP global belum tersedia dari sumber";
     $("#detailContent").innerHTML='<div class="detail-hero panel">'+imageHtml+'<div class="detail-hero-copy"><p class="eyebrow">'+safeText(detail.brand?.name||phone.brand)+'</p><h1>'+safeText(detail.name||phone.name)+'</h1><p class="detail-summary">'+safeText([detail.os,detail.os_version].filter(Boolean).join(" ")||"Spesifikasi perangkat")+'</p><p class="detail-price-note">'+safeText(usd)+'</p>'+detailSource(detail)+variantHtml+'<div id="detailActions" class="detail-actions"></div></div></div>'+priceDetailMarkup(phone.id)+detailScores(detail)+benchmarkDetailMarkup(phone.id)+'<div class="detail-spec-grid">'+sections+'</div><p class="field-note detail-disclaimer">Tanda “-” berarti sumber tidak menyediakan informasi tersebut. Harga Indonesia dan status distribusi resmi tidak disimpulkan dari data global.</p>';
     renderDetailActions();const select=$("#featureVariant");if(select)select.addEventListener("change",e=>openDetail(e.target.value,true));
   }
@@ -996,9 +1106,25 @@ document.addEventListener("DOMContentLoaded", init);
     const compare=event.target.closest("[data-feature-compare]");
     if(compare)addToCompare(compare.dataset.featureCompare);
   }
+  function refreshExtendedFeatures() {
+    if(!window.__komparasiFeaturesReady) {
+      initExtendedFeatures();
+      return;
+    }
+    populateFilters();
+    syncRoute();
+    renderExplore();
+    renderLibrary();
+  }
   function initExtendedFeatures() {
     if(window.__komparasiFeaturesReady||!window.__komparasiApp)return;
-    app=window.__komparasiApp;window.__komparasiFeaturesReady=true;buildFeatureViews();syncRoute();renderExplore();renderLibrary();
+    app=window.__komparasiApp;
+    window.__komparasiFeaturesReady=true;
+    buildFeatureViews();
+    syncRoute();
+    renderExplore();
+    renderLibrary();
   }
   window.initExtendedFeatures=initExtendedFeatures;
+  window.refreshExtendedFeatures=refreshExtendedFeatures;
 })();
