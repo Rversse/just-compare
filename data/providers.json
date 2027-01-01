@@ -10,7 +10,7 @@
       "access": "public-static-json",
       "requiresSecret": false,
       "apiBase": "https://gettechapi.github.io/TechAPI/v1",
-      "release": "data-2026.12.16",
+      "release": "data-2026.12.20",
       "license": "CC-BY-SA-4.0",
       "attribution": "Data from TechAPI (https://github.com/GetTechAPI/TechAPI), CC BY-SA 4.0",
       "endpoints": {
@@ -18,7 +18,8 @@
         "smartphoneDetail": "https://gettechapi.github.io/TechAPI/v1/smartphones/{slug}/index.json",
         "releaseMetadata": "https://api.github.com/repos/GetTechAPI/TechAPI/releases/latest"
       },
-      "notes": "Gunakan search.json untuk katalog ringkas dan detail per perangkat hanya saat diperlukan. Cache data; jangan crawl record satu per satu. Field msrp_usd is treated only as global launch MSRP reference, never as a local marketplace offer."
+      "notes": "Gunakan search.json untuk katalog ringkas dan detail per perangkat hanya saat diperlukan. Cache data; jangan crawl record satu per satu. Field msrp_usd is treated only as global launch MSRP reference, never as a local marketplace offer.",
+      "lastCheckedAt": "2027-01-01T04:32:05.900Z"
     },
     "dprice": {
       "id": "dprice",
