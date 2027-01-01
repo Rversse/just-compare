@@ -141,8 +141,9 @@ function displayCatalogModelName(name, brandSlug) {
   const clean = normalizeCatalogModelName(name, brandSlug);
   if (!clean) return String(name || "").trim();
   const title = clean.split(" ").map((word, index) => {
-    if (/^(5g|4g|pro|plus|max|ultra|fe|se|neo|lite|edge|fold|flip|air|note|play|mini|xr|xs|x)$/.test(word)) return word.toUpperCase();
-    return index === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+    const special = { rog:"ROG", 5g:"5G", 4g:"4G", fe:"FE", se:"SE", xr:"XR", xs:"XS", gt:"GT", neo:"Neo", pro:"Pro", plus:"Plus", max:"Max", ultra:"Ultra", lite:"Lite", edge:"Edge", fold:"Fold", flip:"Flip", air:"Air", note:"Note", play:"Play", mini:"Mini" };
+    if (/^[as]\\d{1,3}$/.test(word)) return word.toUpperCase();
+    return special[word] || (index === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word);
   }).join(" ");
   return prettifyBrand(brandSlug) + " " + title;
 }
@@ -925,7 +926,8 @@ document.addEventListener("DOMContentLoaded", init);
       : globalPrice
         ? '<p class="device-price unavailable">MSRP global '+safeText(app.formatGlobalReferencePrice(globalPrice))+' <small>· referensi, bukan harga toko Indonesia</small></p>'
         : '<p class="device-price unavailable">Harga belum tersedia</p>';
-    return '<article class="device-card"><div class="device-card-top"><span class="device-brand">'+safeText(phone.brand||"Merek tidak diketahui")+'</span><button class="favorite-toggle '+(fav?"is-favorite":"")+'" type="button" data-feature-favorite="'+safeText(phone.id)+'">'+(fav?"★":"☆")+'</button></div><h3>'+safeText(phone.name)+'</h3><p class="device-subtitle">'+safeText([phone.brand,phone.releaseYear||"",phone.variantLabel||""].filter(Boolean).join(" · "))+'</p><p class="device-spec-preview">'+safeText(summary||"Spesifikasi ringkas belum tersedia")+'</p>'+priceHtml+'<div class="device-card-actions"><button class="secondary-button" type="button" data-open-detail="'+safeText(phone.id)+'">Lihat detail</button><button class="primary-button" type="button" data-feature-compare="'+safeText(phone.id)+'">Bandingkan</button></div></article>';
+    const verificationHtml='<small class="catalog-verification '+(phone.verified?"is-verified":"is-unverified")+'">'+(phone.verified?"Sumber terverifikasi":"Belum diverifikasi oleh sumber")+'</small>';
+    return '<article class="device-card"><div class="device-card-top"><span class="device-brand">'+safeText(phone.brand||"Merek tidak diketahui")+'</span><button class="favorite-toggle '+(fav?"is-favorite":"")+'" type="button" data-feature-favorite="'+safeText(phone.id)+'">'+(fav?"★":"☆")+'</button></div><h3>'+safeText(phone.name)+'</h3><p class="device-subtitle">'+safeText([phone.brand,phone.releaseYear||"",phone.variantLabel||""].filter(Boolean).join(" · "))+'</p>'+verificationHtml+'<p class="device-spec-preview">'+safeText(summary||"Spesifikasi ringkas belum tersedia")+'</p>'+priceHtml+'<div class="device-card-actions"><button class="secondary-button" type="button" data-open-detail="'+safeText(phone.id)+'">Lihat detail</button><button class="primary-button" type="button" data-feature-compare="'+safeText(phone.id)+'">Bandingkan</button></div></article>';
   }
   function renderExplore() {
     if(!app?.state?.data)return;
