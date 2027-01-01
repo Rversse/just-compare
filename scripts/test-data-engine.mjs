@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { normalizeSearchIndex } from "./providers/techapi.mjs";
 import { normalizePriceObservation, resolveField } from "./lib/normalizer.mjs";
+import { appendPriceHistory } from "./providers/dprice.mjs";
 
 const index = {
   fields: ["slug","name","brand","year","base_model_slug","ram_gb","storage_options_gb","soc","battery_mah","display.size_inch","msrp_usd"],
@@ -42,4 +43,22 @@ assert.throws(() => normalizePriceObservation({
   phoneId:"sample",currency:"USD",minPrice:100,observedAt:"2027-01-01",provider:"test"
 }), /IDR/);
 
-console.log("Data engine tests passed: TechAPI filter, source precedence, conflict retention, and IDR validation.");
+
+const historical = [];
+for (let day = 1; day <= 53; day++) {
+  const observedAt = `2026-01-${String(day).padStart(2,"0")}T00:00:00.000Z`;
+  historical.push({ history: historical.length ? historical[historical.length-1].history : [] });
+  historical[historical.length-1].history = appendPriceHistory(
+    historical[historical.length-1],
+    { observedAt, minPrice: 1000000 + day, maxPrice: 1100000 + day, offerCount: 2 }
+  );
+}
+assert.equal(historical[historical.length-1].history.length, 52, "price history must be bounded to 52 daily points");
+const sameDay = appendPriceHistory(
+  { history: [{ date:"2026-12-31", observedAt:"2026-12-31T00:00:00.000Z", minPrice:12000000, maxPrice:13000000, offerCount:2 }] },
+  { observedAt:"2026-12-31T09:00:00.000Z", minPrice:11900000, maxPrice:12900000, offerCount:3 }
+);
+assert.equal(sameDay.length, 1, "same-day manual refresh replaces, not duplicates, the point");
+assert.equal(sameDay[0].minPrice, 11900000);
+
+console.log("Data engine tests passed: TechAPI filters, source precedence, conflict retention, IDR validation, and bounded price history.");
