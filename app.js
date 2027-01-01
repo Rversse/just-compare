@@ -127,10 +127,10 @@ function normalizeCatalogModelName(name, brandSlug) {
   let value = String(name || "").trim();
   value = value.split("/")[0].split("(")[0];
   value = value
-    .replace(/\\b\\d{2,4}\\s*(?:gb|tb)\\b/gi, " ")
-    .replace(/\\b(?:dual\\s*sim|td-lte|lte|cn|global|india|europe|usa)\\b/gi, " ")
-    .replace(/\\b[A-Z]{2,5}-[A-Z0-9-]{2,}\\b/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/\${ch}\\d{2,4}\\s*(?:gb|tb)\\b/gi, " ")
+    .replace(/\${ch}(?:dual\\s*sim|td-lte|lte|cn|global|india|europe|usa)\\b/gi, " ")
+    .replace(/\${ch}[A-Z]{2,5}-[A-Z0-9-]{2,}\\b/g, " ")
+    .replace(/\${ch}+/g, " ")
     .trim();
   const brand = prettifyBrand(brandSlug);
   if (value.toLowerCase().startsWith(brand.toLowerCase() + " ")) value = value.slice(brand.length).trim();
