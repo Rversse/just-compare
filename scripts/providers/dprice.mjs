@@ -38,6 +38,56 @@ function matchScore(query, candidateName) {
   return matched / expected.length;
 }
 
+function findNumericAttribute(value, keyPattern, depth = 0) {
+  if (!value || typeof value !== "object" || depth > 5) return null;
+  for (const [key, child] of Object.entries(value)) {
+    if (keyPattern.test(key)) {
+      if (typeof child === "number" && Number.isFinite(child)) return child;
+      if (typeof child === "string") {
+        const match = child.match(/\\d+(?:[.,]\\d+)?/);
+        if (match) return Number(match[0].replace(",", "."));
+      }
+    }
+    if (child && typeof child === "object") {
+      const nested = findNumericAttribute(child, keyPattern, depth + 1);
+      if (nested !== null) return nested;
+    }
+  }
+  return null;
+}
+
+function collectVariantLabels(value, output = [], depth = 0) {
+  if (!value || typeof value !== "object" || depth > 5) return output;
+  for (const [key, child] of Object.entries(value)) {
+    if (/variant|option|label|title|name|sku|product_name/i.test(key) && typeof child === "string") {
+      output.push(child);
+    }
+    if (child && typeof child === "object") collectVariantLabels(child, output, depth + 1);
+  }
+  return output;
+}
+
+export function offerMatchesVariant(offer, product, variant) {
+  const ramTarget = Number(variant?.ramGb);
+  const storageTarget = Number(variant?.storageGb);
+  if (!Number.isFinite(ramTarget) || !Number.isFinite(storageTarget)) return false;
+
+  const ramPattern = /^(ram|ram_gb|ramGb|memory_gb|memory_size|installed_ram)$/i;
+  const storagePattern = /^(storage|storage_gb|storageGb|rom_gb|romGb|capacity_gb|storage_capacity)$/i;
+  const ram = findNumericAttribute(offer, ramPattern) ?? findNumericAttribute(product, ramPattern);
+  const storage = findNumericAttribute(offer, storagePattern) ?? findNumericAttribute(product, storagePattern);
+  if (ram === ramTarget && storage === storageTarget) return true;
+
+  // Fallback only when an explicit variant label/name contains both capacities.
+  const labels = [
+    ...collectVariantLabels(offer),
+    ...collectVariantLabels(product)
+  ];
+  const ramText = new RegExp(`(?:\\b${ramTarget}\\s*gb\\b|\\b${ramTarget}\\s*[/+|]\\s*${storageTarget}\\b)`, "i");
+  const storageText = new RegExp(`\\b${storageTarget}\\s*gb\\b`, "i");
+  return labels.some(label => ramText.test(label) && storageText.test(label));
+}
+
 function unwrapProduct(payload) {
   const items = extractItems(payload);
   if (items.length === 1) return items[0];
@@ -111,8 +161,9 @@ export async function refreshDPrice() {
   let requests = 0;
 
   for (const item of watchlist.items) {
-    if (!item.phoneId || !item.query || !item.model || !item.brand) {
-      errors.push({ phoneId: item.phoneId || null, reason: "watchlist-entry-incomplete" });
+    if (!item.phoneId || !item.query || !item.model || !item.brand ||
+        !Number.isFinite(item.variant?.ramGb) || !Number.isFinite(item.variant?.storageGb)) {
+      errors.push({ phoneId: item.phoneId || null, reason: "watchlist-entry-or-memory-variant-incomplete" });
       continue;
     }
 
@@ -152,7 +203,9 @@ export async function refreshDPrice() {
         const condition = String(offer.listing_condition || "new").toLowerCase();
         return condition === "new" &&
           Number.isFinite(offer.price) && offer.price > 0 &&
-          offer.is_price_suspect !== true;
+          offer.is_price_suspect !== true &&
+          offerMatchesVariant(offer, selected, item.variant) &&
+          offer.is_multi_variant !== true;
       }).map(offer => {
         const listingId = offer.listing_id ?? offer.id;
         const outUrl = safeOutPath(offer.out_path, listingId);
@@ -188,6 +241,7 @@ export async function refreshDPrice() {
       });
       observation.query = item.query;
       observation.productName = selected.name || selected.title || item.model;
+      observation.variant = { ramGb: item.variant.ramGb, storageGb: item.variant.storageGb, label: item.variant.label || `${item.variant.ramGb}/${item.variant.storageGb} GB` };
       observation.productId = String(productId);
       observation.sourceUrl = "https://dprice.id";
       observation.note = "Penawaran baru; harga dan stok dapat berubah di marketplace.";
