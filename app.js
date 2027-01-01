@@ -234,8 +234,8 @@ function renderOptions() {
     const checked = state.selected.includes(phone.id);
     const disabled = !checked && state.selected.length >= 3;
     return `<button class="phone-option" type="button" data-add="${escapeHtml(phone.id)}" aria-pressed="${checked}" ${disabled ? "disabled" : ""}>
-      <span class="option-check">${checked ? "✓" : ""}</span><span>${escapeHtml(phone.name)}</span>
-      <span class="option-brand">${escapeHtml(phone.brand)}</span>
+      <span class="option-check">${checked ? "✓" : ""}</span><span class="option-copy"><strong>${escapeHtml(phone.name)}</strong>
+      <small>${escapeHtml(phone.brand)}${phone.variantLabel ? ` · ${escapeHtml(phone.variantLabel)}` : ""}</small></span>
     </button>`;
   }).join("") : `<p class="source-note">Tidak ada perangkat yang cocok dengan pencarian.</p>`;
   if (allMatches.length > MAX_RESULTS) {
