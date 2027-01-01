@@ -19,6 +19,11 @@ Jika endpoint TechAPI tidak tersedia, contoh lokal tetap dapat digunakan. Katalo
 - Menampilkan model dasar saja; varian penyimpanan/RAM yang duplikat tidak memenuhi daftar pencarian.
 - Maksimal dua belas saran ditampilkan per pencarian, diurutkan berdasarkan kecocokan nama dan tahun rilis.
 - Maksimal tiga perangkat dipilih untuk perbandingan bersamaan.
+- Halaman katalog dengan filter merek, tahun, RAM minimal, dan pencarian chipset.
+- Halaman detail smartphone dengan sumber, tanggal pembaruan, skor kategori, gambar berlisensi bila tersedia, dan pilihan varian yang tercantum di indeks.
+- Favorit dan riwayat dilihat disimpan di localStorage per browser.
+- Rekomendasi berdasarkan skor kategori TechAPI pada kandidat terbatas; bukan peringkat seluruh katalog atau benchmark independen.
+- Ekspor komparasi melalui dialog cetak browser (pilih Save as PDF) dan salin tabel/spesifikasi ke clipboard.
 - Detail perangkat dimuat saat dipilih, bukan memuat semua detail sekaligus.
 - Tabel berdampingan, header dan label spesifikasi sticky, serta filter tampilkan yang berbeda saja.
 - Highlight hanya pada nilai numerik yang bisa dibandingkan dengan satuan sebanding.
@@ -88,6 +93,7 @@ just-compare/
 ├── .nojekyll
 ├── index.html
 ├── styles.css
+├── features.css
 ├── app.js
 ├── phones.json
 └── README.md
@@ -118,6 +124,14 @@ Contoh bentuk satu nilai:
 ```
 
 Tiga perangkat contoh dari gambar referensi tetap berstatus **unverified**. Nilainya tidak boleh dianggap spek atau harga resmi.
+
+## Fitur lokal dan batasan
+
+- Favorit dan riwayat hanya tersimpan pada browser/perangkat yang dipakai. Tidak ada akun atau sinkronisasi lintas perangkat.
+- Rekomendasi mengambil skor TechAPI untuk kandidat yang dibatasi pada model terbaru dan model dengan RAM/baterai tinggi; skor kosong tidak dibuat. Skor performa bukan FPS game dan tidak menggantikan pengujian independen.
+- Ekspor PDF menggunakan fitur Print browser. Tata letak print disederhanakan ke tabel komparasi; pengguna memilih "Save as PDF" pada dialog cetak.
+- Filter harga Indonesia sengaja belum diaktifkan karena provider saat ini memberi MSRP global USD, bukan feed harga IDR yang bersumber dan bertanggal. Notifikasi perubahan harga, histori harga, login, sinkronisasi favorit, dan admin panel membutuhkan backend/database serta sumber harga yang layak.
+- Variasi RAM/storage ditampilkan jika dicantumkan oleh indeks. Varian region/jaringan tidak dijanjikan bila metadata sumber tidak menyediakannya.
 
 ## Aturan kualitas data
 
