@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "generatedFor": "KomparasiHP",
+  "providers": {
+    "techapi": {
+      "id": "techapi",
+      "name": "TechAPI / GTA Foundation",
+      "category": "device-specifications",
+      "status": "active",
+      "access": "public-static-json",
+      "requiresSecret": false,
+      "apiBase": "https://gettechapi.github.io/TechAPI/v1",
+      "release": "data-2026.12.16",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Data from TechAPI (https://github.com/GetTechAPI/TechAPI), CC BY-SA 4.0",
+      "endpoints": {
+        "smartphoneIndex": "https://gettechapi.github.io/TechAPI/v1/smartphones/search.json",
+        "smartphoneDetail": "https://gettechapi.github.io/TechAPI/v1/smartphones/{slug}/index.json",
+        "releaseMetadata": "https://api.github.com/repos/GetTechAPI/TechAPI/releases/latest"
+      },
+      "notes": "Gunakan search.json untuk katalog ringkas dan detail per perangkat hanya saat diperlukan. Cache data; jangan crawl record satu per satu."
+    },
+    "dprice": {
+      "id": "dprice",
+      "name": "DPrice",
+      "category": "indonesia-market-prices",
+      "status": "optional",
+      "access": "api-key",
+      "requiresSecret": true,
+      "secretName": "DPRICE_API_KEY",
+      "apiBase": "https://dprice.id/api/v1",
+      "freeTier": {
+        "requestsPerDay": 1000,
+        "requestsPerMinute": 30
+      },
+      "endpoints": {
+        "products": "/products?query={query}&product_type=smartphone",
+        "offers": "/products/{id}/offers?condition=new",
+        "priceHistory": "/products/{id}/price-history"
+      },
+      "currency": "IDR",
+      "notes": "Harga dikumpulkan hanya untuk model yang masuk data/price-watchlist.json. API key hanya digunakan oleh GitHub Actions."
+    },
+    "geekbench": {
+      "id": "geekbench",
+      "name": "Geekbench Browser API",
+      "category": "benchmark-results",
+      "status": "not-configured",
+      "access": "approved-api-key-required",
+      "requiresSecret": true,
+      "secretName": "GEEKBENCH_API_KEY",
+      "documentation": "https://www.geekbench.com/api/api.html",
+      "notes": "Dokumentasi API masih berstatus development dan API key harus diminta. Belum diaktifkan sampai akses, lisensi, dan pemetaan model terverifikasi."
+    },
+    "manufacturers": {
+      "id": "manufacturers",
+      "name": "Official manufacturer sources",
+      "category": "official-specifications",
+      "status": "manual-curated",
+      "access": "source-url-per-field",
+      "requiresSecret": false,
+      "notes": "Belum ada satu API publik universal lintas merek. Catat URL produk/dokumen resmi sebagai sumber per-field; jangan scraping tanpa izin."
+    },
+    "ul3dmark": {
+      "id": "ul3dmark",
+      "name": "UL 3DMark",
+      "category": "benchmark-results",
+      "status": "not-configured",
+      "access": "no-public-general-purpose-api-verified",
+      "requiresSecret": false,
+      "documentation": "https://benchmarks.ul.com/3dmark-android",
+      "notes": "Belum ada API publik umum yang diverifikasi untuk mengambil hasil benchmark perangkat. Jangan scraping atau mengisi skor perkiraan."
+    }
+  },
+  "dataPolicy": {
+    "missingValue": "-",
+    "noCrossCurrencyConversion": true,
+    "retainProviderAndCheckedAtPerField": true,
+    "preserveConflicts": true,
+    "neverReplaceVerifiedWithUnverified": true
+  }
+}
