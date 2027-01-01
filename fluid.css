@@ -353,6 +353,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 @media(max-width:760px){
   .topbar{height:60px;padding:0 15px}
   .main-nav{top:60px}
+  .main-nav{top:60px}
   .main-nav-inner{justify-content:flex-start;gap:5px;padding:8px 13px}
   .nav-tab{padding:8px 13px}
   .page{padding:28px 15px 28px}
