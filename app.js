@@ -381,19 +381,26 @@ async function init() {
   try {
     state.data = await loadPhoneData();
     $("#catalogStatus").textContent = "Data contoh lokal siap. Memuat katalog smartphone eksternal…";
-    restoreFromUrl();
-    render();
-    loadRemoteCatalog().then(() => {
-      restoreFromUrl();
-      render();
+    // Render data lokal tanpa menyentuh query URL, karena URL mungkin berisi slug
+    // dari katalog jarak jauh yang belum selesai dimuat.
+    renderOptions();
+    renderSelectedChips();
+    renderTable();
+
+    try {
+      await loadRemoteCatalog();
       $("#phoneSearch").placeholder = "Cari semua merek atau model HP…";
-    }).catch(error => {
+    } catch (error) {
       console.error("Katalog TechAPI tidak dapat dimuat:", error);
       state.catalogError = error.message;
       $("#catalogStatus").textContent = "Katalog eksternal tidak tersedia. Tiga contoh lokal tetap dapat digunakan.";
-    });
+    }
+
+    restoreFromUrl();
+    render();
   } catch (error) {
     console.error(error);
+    $("#catalogStatus").textContent = "Data lokal tidak dapat dimuat.";
     $("#compareRoot").innerHTML = `<div class="empty-state"><strong>Data tidak dapat dimuat</strong><p>${escapeHtml(error.message)} Pastikan dijalankan melalui server lokal, bukan file://.</p></div>`;
   }
 }
