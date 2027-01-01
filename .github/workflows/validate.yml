@@ -65,7 +65,7 @@ jobs:
               throw new Error("Price history must be an array: " + item.phoneId);
             }
             for (const point of item.history || []) {
-              if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(point.date) || !Number.isFinite(point.minPrice) || point.minPrice <= 0) {
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(point.date) || !Number.isFinite(point.minPrice) || point.minPrice <= 0) {
                 throw new Error("Invalid price history point: " + item.phoneId);
               }
             }
