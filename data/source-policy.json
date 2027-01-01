@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "fieldSources": {
+    "device-identity": [
+      "manufacturer",
+      "techapi"
+    ],
+    "hardware-specification": [
+      "manufacturer",
+      "techapi"
+    ],
+    "official-indonesia-status": [
+      "manufacturer",
+      "official-regulatory"
+    ],
+    "market-price": [
+      "dprice"
+    ],
+    "benchmark-result": [
+      "benchmark-provider"
+    ]
+  },
+  "ranking": {
+    "manufacturer": 100,
+    "official-regulatory": 95,
+    "techapi": 80,
+    "dprice": 80,
+    "benchmark": 80,
+    "manually-curated": 40,
+    "user-reference": 10
+  },
+  "conflictResolution": {
+    "mode": "preserve-all-select-best",
+    "order": [
+      "verified-first",
+      "source-rank-desc",
+      "checked-at-desc"
+    ],
+    "tieBreak": "do-not-overwrite; preserve candidates and flag conflict",
+    "incomparableValues": "keep separate; never convert currencies or benchmark suites automatically"
+  },
+  "qualityRules": [
+    "Setiap nilai non-kosong harus memiliki provider, source URL, checkedAt, dan verification status.",
+    "Nilai yang tidak tersedia ditulis '-' atau null, tidak boleh ditebak.",
+    "Harga hanya boleh dibandingkan bila currency, kondisi barang, dan varian cocok.",
+    "Benchmark hanya dapat dibandingkan bila suite/version, platform, dan kondisi pengujian cocok.",
+    "Sumber terverifikasi tidak boleh diganti oleh sumber yang belum diverifikasi tanpa konflik yang terlihat."
+  ]
+}
