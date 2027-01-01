@@ -1,10 +1,24 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2027-01-01T04:59:13.530Z",
+  "generatedAt": "2027-01-01T05:40:27.780Z",
   "sourceRelease": "data-2026.12.20",
   "generation": "automatic-from-techapi-base-model-variants",
   "maxItems": 40,
   "items": [
+    {
+      "phoneId": "samsung-sm-a176u-galaxy-a17-5g-2025-standard-edition-dual-sim-td-lte-us-128gb-sm-a176a-samsung-a176",
+      "brand": "Samsung",
+      "model": "Galaxy A17 5G 2025 Standard Edition US",
+      "query": "Samsung Galaxy A17 5G 2025 Standard Edition US",
+      "variant": {
+        "ramGb": 4,
+        "storageGb": 128,
+        "label": "4 GB RAM / 128 GB"
+      },
+      "releaseYear": 2026,
+      "verified": null,
+      "source": "techapi"
+    },
     {
       "phoneId": "iphone-17e",
       "brand": "Apple",
@@ -14,6 +28,272 @@
         "ramGb": 8,
         "storageGb": 256,
         "label": "8 GB RAM / 256 GB"
+      },
+      "releaseYear": 2026,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "xiaomi-mi-17-5g-standard-edition-global-dual-sim-td-lte-512gb-25113pn0eg-xiaomi-pudding-b",
+      "brand": "Xiaomi",
+      "model": "Mi 17 5G Standard Edition 25113PN0EG (Xiaomi Pudding B)",
+      "query": "Xiaomi Mi 17 5G Standard Edition 25113PN0EG (Xiaomi Pudding B)",
+      "variant": {
+        "ramGb": 12,
+        "storageGb": 512,
+        "label": "12 GB RAM / 512 GB"
+      },
+      "releaseYear": 2026,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "redmi-10-power",
+      "brand": "Redmi",
+      "model": "10 Power",
+      "query": "Redmi 10 Power",
+      "variant": {
+        "ramGb": 8,
+        "storageGb": 128,
+        "label": "8 GB RAM / 128 GB"
+      },
+      "releaseYear": 2022,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "poco-f7-pro",
+      "brand": "POCO",
+      "model": "F7 Pro",
+      "query": "POCO F7 Pro",
+      "variant": {
+        "ramGb": 12,
+        "storageGb": 256,
+        "label": "12 GB RAM / 256 GB"
+      },
+      "releaseYear": 2025,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "oppo-find-x9-ultra",
+      "brand": "OPPO",
+      "model": "Find X9 Ultra",
+      "query": "OPPO Find X9 Ultra",
+      "variant": {
+        "ramGb": 16,
+        "storageGb": 512,
+        "label": "16 GB RAM / 512 GB"
+      },
+      "releaseYear": 2026,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "vivo-x300-ultra",
+      "brand": "vivo",
+      "model": "Ultra",
+      "query": "vivo Ultra",
+      "variant": {
+        "ramGb": 16,
+        "storageGb": 256,
+        "label": "16 GB RAM / 256 GB"
+      },
+      "releaseYear": 2026,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "14-pro-5g",
+      "brand": "realme",
+      "model": "14 Pro+ 5G",
+      "query": "realme 14 Pro+ 5G",
+      "variant": {
+        "ramGb": 12,
+        "storageGb": 256,
+        "label": "12 GB RAM / 256 GB"
+      },
+      "releaseYear": 2025,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "infinix-note-60",
+      "brand": "Infinix",
+      "model": "Note 60",
+      "query": "Infinix Note 60",
+      "variant": {
+        "ramGb": 8,
+        "storageGb": 256,
+        "label": "8 GB RAM / 256 GB"
+      },
+      "releaseYear": 2026,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "camon-20",
+      "brand": "TECNO",
+      "model": "Camon 20",
+      "query": "TECNO Camon 20",
+      "variant": {
+        "ramGb": 6,
+        "storageGb": 128,
+        "label": "6 GB RAM / 128 GB"
+      },
+      "releaseYear": 2024,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "asus-rog-phone-10-pro-edition",
+      "brand": "ASUS",
+      "model": "ROG Phone 10 Pro Edition",
+      "query": "ASUS ROG Phone 10 Pro Edition",
+      "variant": {
+        "ramGb": 24,
+        "storageGb": 1024,
+        "label": "24 GB RAM / 1024 GB"
+      },
+      "releaseYear": 2026,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "honor-magic-8",
+      "brand": "HONOR",
+      "model": "Magic8",
+      "query": "HONOR Magic8",
+      "variant": {
+        "ramGb": 12,
+        "storageGb": 256,
+        "label": "12 GB RAM / 256 GB"
+      },
+      "releaseYear": 2025,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "pixel-10a",
+      "brand": "Google",
+      "model": "Pixel 10a",
+      "query": "Google Pixel 10a",
+      "variant": {
+        "ramGb": 8,
+        "storageGb": 256,
+        "label": "8 GB RAM / 256 GB"
+      },
+      "releaseYear": 2026,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "motorola-edge-60-pro",
+      "brand": "Motorola",
+      "model": "Edge 60 Pro",
+      "query": "Motorola Edge 60 Pro",
+      "variant": {
+        "ramGb": 12,
+        "storageGb": 256,
+        "label": "12 GB RAM / 256 GB"
+      },
+      "releaseYear": 2025,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "huawei-enjoy-90-dual-sim-td-lte-cn-128gb-juy-al80-changxiang-90-huawei-judy-b",
+      "brand": "Huawei",
+      "model": "Enjoy 90",
+      "query": "Huawei Enjoy 90",
+      "variant": {
+        "ramGb": 8,
+        "storageGb": 128,
+        "label": "8 GB RAM / 128 GB"
+      },
+      "releaseYear": 2026,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "nothing-cmf-phone-2-pro",
+      "brand": "Nothing",
+      "model": "CMF Phone 2 Pro",
+      "query": "Nothing CMF Phone 2 Pro",
+      "variant": {
+        "ramGb": 8,
+        "storageGb": 256,
+        "label": "8 GB RAM / 256 GB"
+      },
+      "releaseYear": 2025,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "oneplus-13s",
+      "brand": "OnePlus",
+      "model": "13s",
+      "query": "OnePlus 13s",
+      "variant": {
+        "ramGb": 12,
+        "storageGb": 256,
+        "label": "12 GB RAM / 256 GB"
+      },
+      "releaseYear": 2025,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "iqoo-neo-11",
+      "brand": "iQOO",
+      "model": "Neo 11",
+      "query": "iQOO Neo 11",
+      "variant": {
+        "ramGb": 12,
+        "storageGb": 256,
+        "label": "12 GB RAM / 256 GB"
+      },
+      "releaseYear": 2025,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "sony-xperia-1-vii",
+      "brand": "Sony",
+      "model": "Xperia 1 VII",
+      "query": "Sony Xperia 1 VII",
+      "variant": {
+        "ramGb": 12,
+        "storageGb": 256,
+        "label": "12 GB RAM / 256 GB"
+      },
+      "releaseYear": 2025,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "nokia-c110-2023-td-lte-us-32gb-hmd-dragon",
+      "brand": "Nokia",
+      "model": "2023 US (HMD Dragon)",
+      "query": "Nokia 2023 US (HMD Dragon)",
+      "variant": {
+        "ramGb": 3,
+        "storageGb": 32,
+        "label": "3 GB RAM / 32 GB"
+      },
+      "releaseYear": 2023,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "samsung-sm-a176u1-galaxy-a17-5g-2025-standard-edition-dual-sim-td-lte-us-128gb-samsung-a176",
+      "brand": "Samsung",
+      "model": "Galaxy A17 5G 2025 Standard Edition US (Samsung )",
+      "query": "Samsung Galaxy A17 5G 2025 Standard Edition US (Samsung )",
+      "variant": {
+        "ramGb": 4,
+        "storageGb": 128,
+        "label": "4 GB RAM / 128 GB"
       },
       "releaseYear": 2026,
       "verified": null,
@@ -34,10 +314,80 @@
       "source": "techapi"
     },
     {
-      "phoneId": "iphone-16e",
-      "brand": "Apple",
-      "model": "iPhone 16e",
-      "query": "Apple iPhone 16e",
+      "phoneId": "xiaomi-mi-17-5g-standard-edition-dual-sim-td-lte-in-512gb-25113pn0ei-xiaomi-pudding",
+      "brand": "Xiaomi",
+      "model": "Mi 17 5G Standard Edition IN 25113PN0EI (Xiaomi Pudding)",
+      "query": "Xiaomi Mi 17 5G Standard Edition IN 25113PN0EI (Xiaomi Pudding)",
+      "variant": {
+        "ramGb": 12,
+        "storageGb": 512,
+        "label": "12 GB RAM / 512 GB"
+      },
+      "releaseYear": 2026,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "redmi-10a-sport",
+      "brand": "Redmi",
+      "model": "10A Sport",
+      "query": "Redmi 10A Sport",
+      "variant": {
+        "ramGb": 6,
+        "storageGb": 128,
+        "label": "6 GB RAM / 128 GB"
+      },
+      "releaseYear": 2022,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "poco-f7-ultra",
+      "brand": "POCO",
+      "model": "F7 Ultra",
+      "query": "POCO F7 Ultra",
+      "variant": {
+        "ramGb": 12,
+        "storageGb": 256,
+        "label": "12 GB RAM / 256 GB"
+      },
+      "releaseYear": 2025,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "oppo-find-x9s",
+      "brand": "OPPO",
+      "model": "Find X9s",
+      "query": "OPPO Find X9s",
+      "variant": {
+        "ramGb": 12,
+        "storageGb": 256,
+        "label": "12 GB RAM / 256 GB"
+      },
+      "releaseYear": 2026,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "vivo-x300s",
+      "brand": "vivo",
+      "model": "X300s",
+      "query": "vivo X300s",
+      "variant": {
+        "ramGb": 12,
+        "storageGb": 256,
+        "label": "12 GB RAM / 256 GB"
+      },
+      "releaseYear": 2026,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "14x-5g",
+      "brand": "realme",
+      "model": "14x 5G",
+      "query": "realme 14x 5G",
       "variant": {
         "ramGb": 8,
         "storageGb": 256,
@@ -48,136 +398,108 @@
       "source": "techapi"
     },
     {
-      "phoneId": "apple-iphone-16e-5g-a3212-dual-sim-td-lte-us-128gb-apple-iphone-175",
-      "brand": "Apple",
-      "model": "iPhone 16e 5G A3212 US (Apple iPhone 17,5)",
-      "query": "Apple iPhone 16e 5G A3212 US (Apple iPhone 17,5)",
+      "phoneId": "gt-10-pro",
+      "brand": "Infinix",
+      "model": "GT 10 Pro",
+      "query": "Infinix GT 10 Pro",
+      "variant": {
+        "ramGb": 8,
+        "storageGb": 256,
+        "label": "8 GB RAM / 256 GB"
+      },
+      "releaseYear": 2023,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "camon-20-premier",
+      "brand": "TECNO",
+      "model": "Camon 20 Premier",
+      "query": "TECNO Camon 20 Premier",
+      "variant": {
+        "ramGb": 12,
+        "storageGb": 512,
+        "label": "12 GB RAM / 512 GB"
+      },
+      "releaseYear": 2024,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "asus-rog-phone-9-5g-dual-sim-td-lte-us-256gb-ai2501-asus-i2501",
+      "brand": "ASUS",
+      "model": "ROG Phone 9 5G US (Asus )",
+      "query": "ASUS ROG Phone 9 5G US (Asus )",
+      "variant": {
+        "ramGb": 12,
+        "storageGb": 256,
+        "label": "12 GB RAM / 256 GB"
+      },
+      "releaseYear": 2025,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "honor-magic-8-pro",
+      "brand": "HONOR",
+      "model": "Magic8 Pro",
+      "query": "HONOR Magic8 Pro",
+      "variant": {
+        "ramGb": 16,
+        "storageGb": 256,
+        "label": "16 GB RAM / 256 GB"
+      },
+      "releaseYear": 2025,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "google-pixel-11",
+      "brand": "Google",
+      "model": "Pixel 11",
+      "query": "Google Pixel 11",
+      "variant": {
+        "ramGb": 12,
+        "storageGb": 256,
+        "label": "12 GB RAM / 256 GB"
+      },
+      "releaseYear": 2026,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "motorola-moto-e15-2025-global-dual-sim-td-lte-64gb-xt2523-6-motorola-lamu",
+      "brand": "Motorola",
+      "model": "Moto E15 2025 -6 (Motorola Lamu)",
+      "query": "Motorola Moto E15 2025 -6 (Motorola Lamu)",
+      "variant": {
+        "ramGb": 2,
+        "storageGb": 64,
+        "label": "2 GB RAM / 64 GB"
+      },
+      "releaseYear": 2025,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "huawei-enjoy-90-plus-dual-sim-td-lte-cn-128gb-juy-al50-changxiang-90-plus-huawei-judy-c",
+      "brand": "Huawei",
+      "model": "Enjoy 90 Plus",
+      "query": "Huawei Enjoy 90 Plus",
       "variant": {
         "ramGb": 8,
         "storageGb": 128,
         "label": "8 GB RAM / 128 GB"
       },
-      "releaseYear": 2025,
+      "releaseYear": 2026,
       "verified": null,
       "source": "techapi"
     },
     {
-      "phoneId": "apple-iphone-16e-5g-a3408-dual-sim-td-lte-mea-ca-mx-128gb-apple-iphone-175",
-      "brand": "Apple",
-      "model": "iPhone 16e 5G A3408 MEA CA MX (Apple iPhone 17,5)",
-      "query": "Apple iPhone 16e 5G A3408 MEA CA MX (Apple iPhone 17,5)",
-      "variant": {
-        "ramGb": 8,
-        "storageGb": 128,
-        "label": "8 GB RAM / 128 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-16e-5g-a3409-global-dual-sim-td-lte-128gb-apple-iphone-175",
-      "brand": "Apple",
-      "model": "iPhone 16e 5G A3409 (Apple iPhone 17,5)",
-      "query": "Apple iPhone 16e 5G A3409 (Apple iPhone 17,5)",
-      "variant": {
-        "ramGb": 8,
-        "storageGb": 128,
-        "label": "8 GB RAM / 128 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-16e-5g-a3410-dual-sim-td-lte-cn-128gb-apple-iphone-175",
-      "brand": "Apple",
-      "model": "iPhone 16e 5G A3410 (Apple iPhone 17,5)",
-      "query": "Apple iPhone 16e 5G A3410 (Apple iPhone 17,5)",
-      "variant": {
-        "ramGb": 8,
-        "storageGb": 128,
-        "label": "8 GB RAM / 128 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "iphone-17",
-      "brand": "Apple",
-      "model": "iPhone 17",
-      "query": "Apple iPhone 17",
-      "variant": {
-        "ramGb": 8,
-        "storageGb": 256,
-        "label": "8 GB RAM / 256 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-5g-a3519-dual-sim-td-lte-mea-jp-mx-ca-256gb-apple-iphone-183",
-      "brand": "Apple",
-      "model": "iPhone 17 5G A3519 MEA JP MX CA (Apple iPhone 18,3)",
-      "query": "Apple iPhone 17 5G A3519 MEA JP MX CA (Apple iPhone 18,3)",
-      "variant": {
-        "ramGb": 8,
-        "storageGb": 256,
-        "label": "8 GB RAM / 256 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-5g-a3520-global-dual-sim-td-lte-256gb-apple-iphone-183",
-      "brand": "Apple",
-      "model": "iPhone 17 5G A3520 (Apple iPhone 18,3)",
-      "query": "Apple iPhone 17 5G A3520 (Apple iPhone 18,3)",
-      "variant": {
-        "ramGb": 8,
-        "storageGb": 256,
-        "label": "8 GB RAM / 256 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-5g-a3521-dual-sim-td-lte-cn-256gb-apple-iphone-183",
-      "brand": "Apple",
-      "model": "iPhone 17 5G A3521 (Apple iPhone 18,3)",
-      "query": "Apple iPhone 17 5G A3521 (Apple iPhone 18,3)",
-      "variant": {
-        "ramGb": 8,
-        "storageGb": 256,
-        "label": "8 GB RAM / 256 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-5g-uw-a3258-dual-sim-td-lte-us-256gb-apple-iphone-183",
-      "brand": "Apple",
-      "model": "iPhone 17 5G UW A3258 US (Apple iPhone 18,3)",
-      "query": "Apple iPhone 17 5G UW A3258 US (Apple iPhone 18,3)",
-      "variant": {
-        "ramGb": 8,
-        "storageGb": 256,
-        "label": "8 GB RAM / 256 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "iphone-17-pro",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro",
-      "query": "Apple iPhone 17 Pro",
+      "phoneId": "nothing-phone-3",
+      "brand": "Nothing",
+      "model": "Phone (3)",
+      "query": "Nothing Phone (3)",
       "variant": {
         "ramGb": 12,
         "storageGb": 256,
@@ -188,380 +510,58 @@
       "source": "techapi"
     },
     {
-      "phoneId": "apple-iphone-17-pro-5g-a3522-dual-sim-td-lte-mea-jp-mx-ca-256gb-apple-iphone-181",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro 5G A3522 MEA JP MX CA (Apple iPhone 18,1)",
-      "query": "Apple iPhone 17 Pro 5G A3522 MEA JP MX CA (Apple iPhone 18,1)",
+      "phoneId": "oneplus-12-5g-premium-edition-global-dual-sim-td-lte-512gb-cph2581-bbk-waffle",
+      "brand": "OnePlus",
+      "model": "12 5G Premium Edition (BBK Waffle)",
+      "query": "OnePlus 12 5G Premium Edition (BBK Waffle)",
+      "variant": {
+        "ramGb": 16,
+        "storageGb": 512,
+        "label": "16 GB RAM / 512 GB"
+      },
+      "releaseYear": 2024,
+      "verified": null,
+      "source": "techapi"
+    },
+    {
+      "phoneId": "xperia-1-vi",
+      "brand": "Sony",
+      "model": "Xperia 1 VI",
+      "query": "Sony Xperia 1 VI",
       "variant": {
         "ramGb": 12,
         "storageGb": 256,
         "label": "12 GB RAM / 256 GB"
       },
-      "releaseYear": 2025,
+      "releaseYear": 2024,
       "verified": null,
       "source": "techapi"
     },
     {
-      "phoneId": "apple-iphone-17-pro-5g-a3522-dual-sim-td-lte-mea-jp-mx-ca-1tb-apple-iphone-181",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro 5G A3522 MEA JP MX CA 1TB (Apple iPhone 18,1)",
-      "query": "Apple iPhone 17 Pro 5G A3522 MEA JP MX CA 1TB (Apple iPhone 18,1)",
+      "phoneId": "nokia-c300-2023-td-lte-us-32gb-hmd-orion",
+      "brand": "Nokia",
+      "model": "2023 US (HMD Orion)",
+      "query": "Nokia 2023 US (HMD Orion)",
       "variant": {
-        "ramGb": 12,
-        "storageGb": 1000,
-        "label": "12 GB RAM / 1000 GB"
+        "ramGb": 3,
+        "storageGb": 32,
+        "label": "3 GB RAM / 32 GB"
       },
-      "releaseYear": 2025,
+      "releaseYear": 2023,
       "verified": null,
       "source": "techapi"
     },
     {
-      "phoneId": "apple-iphone-17-pro-5g-a3523-global-dual-sim-td-lte-256gb-apple-iphone-181",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro 5G A3523 (Apple iPhone 18,1)",
-      "query": "Apple iPhone 17 Pro 5G A3523 (Apple iPhone 18,1)",
+      "phoneId": "galaxy-a37",
+      "brand": "Samsung",
+      "model": "Galaxy A37 5G",
+      "query": "Samsung Galaxy A37 5G",
       "variant": {
-        "ramGb": 12,
+        "ramGb": 6,
         "storageGb": 256,
-        "label": "12 GB RAM / 256 GB"
+        "label": "6 GB RAM / 256 GB"
       },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-5g-a3523-global-dual-sim-td-lte-1tb-apple-iphone-181",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro 5G A3523 1TB (Apple iPhone 18,1)",
-      "query": "Apple iPhone 17 Pro 5G A3523 1TB (Apple iPhone 18,1)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 1000,
-        "label": "12 GB RAM / 1000 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-5g-a3524-dual-sim-td-lte-cn-256gb-apple-iphone-181",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro 5G A3524 (Apple iPhone 18,1)",
-      "query": "Apple iPhone 17 Pro 5G A3524 (Apple iPhone 18,1)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 256,
-        "label": "12 GB RAM / 256 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-5g-a3524-dual-sim-td-lte-cn-1tb-apple-iphone-181",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro 5G A3524 1TB (Apple iPhone 18,1)",
-      "query": "Apple iPhone 17 Pro 5G A3524 1TB (Apple iPhone 18,1)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 1000,
-        "label": "12 GB RAM / 1000 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-5g-uw-a3256-dual-sim-td-lte-us-256gb-apple-iphone-181",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro 5G UW A3256 US (Apple iPhone 18,1)",
-      "query": "Apple iPhone 17 Pro 5G UW A3256 US (Apple iPhone 18,1)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 256,
-        "label": "12 GB RAM / 256 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-5g-uw-a3256-dual-sim-td-lte-us-1tb-apple-iphone-181",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro 5G UW A3256 US 1TB (Apple iPhone 18,1)",
-      "query": "Apple iPhone 17 Pro 5G UW A3256 US 1TB (Apple iPhone 18,1)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 1000,
-        "label": "12 GB RAM / 1000 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "iphone-17-pro-max",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro Max",
-      "query": "Apple iPhone 17 Pro Max",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 256,
-        "label": "12 GB RAM / 256 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3525-dual-sim-td-lte-mea-jp-mx-ca-256gb-apple-iphone-182",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro Max 5G A3525 MEA JP MX CA (Apple iPhone 18,2)",
-      "query": "Apple iPhone 17 Pro Max 5G A3525 MEA JP MX CA (Apple iPhone 18,2)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 256,
-        "label": "12 GB RAM / 256 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3525-dual-sim-td-lte-mea-jp-mx-ca-1tb-apple-iphone-182",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro Max 5G A3525 MEA JP MX CA 1TB (Apple iPhone 18,2)",
-      "query": "Apple iPhone 17 Pro Max 5G A3525 MEA JP MX CA 1TB (Apple iPhone 18,2)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 1000,
-        "label": "12 GB RAM / 1000 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3525-dual-sim-td-lte-mea-jp-mx-ca-2tb-apple-iphone-182",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro Max 5G A3525 MEA JP MX CA 2TB (Apple iPhone 18,2)",
-      "query": "Apple iPhone 17 Pro Max 5G A3525 MEA JP MX CA 2TB (Apple iPhone 18,2)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 2000,
-        "label": "12 GB RAM / 2000 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3526-global-dual-sim-td-lte-256gb-apple-iphone-182",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro Max 5G A3526 (Apple iPhone 18,2)",
-      "query": "Apple iPhone 17 Pro Max 5G A3526 (Apple iPhone 18,2)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 256,
-        "label": "12 GB RAM / 256 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3526-global-dual-sim-td-lte-1tb-apple-iphone-182",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro Max 5G A3526 1TB (Apple iPhone 18,2)",
-      "query": "Apple iPhone 17 Pro Max 5G A3526 1TB (Apple iPhone 18,2)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 1000,
-        "label": "12 GB RAM / 1000 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3526-global-dual-sim-td-lte-2tb-apple-iphone-182",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro Max 5G A3526 2TB (Apple iPhone 18,2)",
-      "query": "Apple iPhone 17 Pro Max 5G A3526 2TB (Apple iPhone 18,2)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 2000,
-        "label": "12 GB RAM / 2000 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3527-dual-sim-td-lte-cn-256gb-apple-iphone-182",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro Max 5G A3527 (Apple iPhone 18,2)",
-      "query": "Apple iPhone 17 Pro Max 5G A3527 (Apple iPhone 18,2)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 256,
-        "label": "12 GB RAM / 256 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3527-dual-sim-td-lte-cn-1tb-apple-iphone-182",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro Max 5G A3527 1TB (Apple iPhone 18,2)",
-      "query": "Apple iPhone 17 Pro Max 5G A3527 1TB (Apple iPhone 18,2)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 1000,
-        "label": "12 GB RAM / 1000 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3527-dual-sim-td-lte-cn-2tb-apple-iphone-182",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro Max 5G A3527 2TB (Apple iPhone 18,2)",
-      "query": "Apple iPhone 17 Pro Max 5G A3527 2TB (Apple iPhone 18,2)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 2000,
-        "label": "12 GB RAM / 2000 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-uw-a3257-dual-sim-td-lte-us-256gb-apple-iphone-182",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro Max 5G UW A3257 US (Apple iPhone 18,2)",
-      "query": "Apple iPhone 17 Pro Max 5G UW A3257 US (Apple iPhone 18,2)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 256,
-        "label": "12 GB RAM / 256 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-uw-a3257-dual-sim-td-lte-us-1tb-apple-iphone-182",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro Max 5G UW A3257 US 1TB (Apple iPhone 18,2)",
-      "query": "Apple iPhone 17 Pro Max 5G UW A3257 US 1TB (Apple iPhone 18,2)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 1000,
-        "label": "12 GB RAM / 1000 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-uw-a3257-dual-sim-td-lte-us-2tb-apple-iphone-182",
-      "brand": "Apple",
-      "model": "iPhone 17 Pro Max 5G UW A3257 US 2TB (Apple iPhone 18,2)",
-      "query": "Apple iPhone 17 Pro Max 5G UW A3257 US 2TB (Apple iPhone 18,2)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 2000,
-        "label": "12 GB RAM / 2000 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "iphone-air",
-      "brand": "Apple",
-      "model": "iPhone Air",
-      "query": "Apple iPhone Air",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 256,
-        "label": "12 GB RAM / 256 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-air-1st-gen-5g-a3260-dual-sim-td-lte-mea-na-256gb-apple-iphone-184",
-      "brand": "Apple",
-      "model": "iPhone Air 1st gen 5G A3260 MEA NA (Apple iPhone 18,4)",
-      "query": "Apple iPhone Air 1st gen 5G A3260 MEA NA (Apple iPhone 18,4)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 256,
-        "label": "12 GB RAM / 256 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-air-1st-gen-5g-a3260-dual-sim-td-lte-mea-na-1tb-apple-iphone-184",
-      "brand": "Apple",
-      "model": "iPhone Air 1st gen 5G A3260 MEA NA 1TB (Apple iPhone 18,4)",
-      "query": "Apple iPhone Air 1st gen 5G A3260 MEA NA 1TB (Apple iPhone 18,4)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 1000,
-        "label": "12 GB RAM / 1000 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-air-1st-gen-5g-a3516-dual-sim-td-lte-jp-256gb-apple-iphone-184",
-      "brand": "Apple",
-      "model": "iPhone Air 1st gen 5G A3516 JP (Apple iPhone 18,4)",
-      "query": "Apple iPhone Air 1st gen 5G A3516 JP (Apple iPhone 18,4)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 256,
-        "label": "12 GB RAM / 256 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-air-1st-gen-5g-a3516-dual-sim-td-lte-jp-1tb-apple-iphone-184",
-      "brand": "Apple",
-      "model": "iPhone Air 1st gen 5G A3516 JP 1TB (Apple iPhone 18,4)",
-      "query": "Apple iPhone Air 1st gen 5G A3516 JP 1TB (Apple iPhone 18,4)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 1000,
-        "label": "12 GB RAM / 1000 GB"
-      },
-      "releaseYear": 2025,
-      "verified": null,
-      "source": "techapi"
-    },
-    {
-      "phoneId": "apple-iphone-air-1st-gen-5g-a3517-global-dual-sim-td-lte-256gb-apple-iphone-184",
-      "brand": "Apple",
-      "model": "iPhone Air 1st gen 5G A3517 (Apple iPhone 18,4)",
-      "query": "Apple iPhone Air 1st gen 5G A3517 (Apple iPhone 18,4)",
-      "variant": {
-        "ramGb": 12,
-        "storageGb": 256,
-        "label": "12 GB RAM / 256 GB"
-      },
-      "releaseYear": 2025,
+      "releaseYear": 2026,
       "verified": null,
       "source": "techapi"
     }

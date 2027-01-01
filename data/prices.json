@@ -3,170 +3,170 @@
   "provider": "dprice",
   "currency": "IDR",
   "status": "updated",
-  "generatedAt": "2027-01-01T05:03:27.451Z",
-  "requestCount": 65,
+  "generatedAt": "2027-01-01T05:44:41.676Z",
+  "requestCount": 64,
   "quotaNote": "Paket gratis DPrice mencantumkan 1.000 request/hari dan 30 request/menit. Watchlist dibatasi agar pemakaian tetap rendah.",
   "observations": [],
   "errors": [
     {
+      "phoneId": "samsung-sm-a176u-galaxy-a17-5g-2025-standard-edition-dual-sim-td-lte-us-128gb-sm-a176a-samsung-a176",
+      "reason": "no-confident-product-match"
+    },
+    {
       "phoneId": "iphone-17e",
       "reason": "no-valid-new-offers"
+    },
+    {
+      "phoneId": "xiaomi-mi-17-5g-standard-edition-global-dual-sim-td-lte-512gb-25113pn0eg-xiaomi-pudding-b",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "redmi-10-power",
+      "reason": "ambiguous-product-match"
+    },
+    {
+      "phoneId": "poco-f7-pro",
+      "reason": "ambiguous-product-match"
+    },
+    {
+      "phoneId": "oppo-find-x9-ultra",
+      "reason": "ambiguous-product-match"
+    },
+    {
+      "phoneId": "vivo-x300-ultra",
+      "reason": "ambiguous-product-match"
+    },
+    {
+      "phoneId": "14-pro-5g",
+      "reason": "ambiguous-product-match"
+    },
+    {
+      "phoneId": "infinix-note-60",
+      "reason": "ambiguous-product-match"
+    },
+    {
+      "phoneId": "camon-20",
+      "reason": "ambiguous-product-match"
+    },
+    {
+      "phoneId": "asus-rog-phone-10-pro-edition",
+      "reason": "no-valid-new-offers"
+    },
+    {
+      "phoneId": "honor-magic-8",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "pixel-10a",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "motorola-edge-60-pro",
+      "reason": "ambiguous-product-match"
+    },
+    {
+      "phoneId": "huawei-enjoy-90-dual-sim-td-lte-cn-128gb-juy-al80-changxiang-90-huawei-judy-b",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "nothing-cmf-phone-2-pro",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "oneplus-13s",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "iqoo-neo-11",
+      "reason": "ambiguous-product-match"
+    },
+    {
+      "phoneId": "sony-xperia-1-vii",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "nokia-c110-2023-td-lte-us-32gb-hmd-dragon",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "samsung-sm-a176u1-galaxy-a17-5g-2025-standard-edition-dual-sim-td-lte-us-128gb-samsung-a176",
+      "reason": "no-confident-product-match"
     },
     {
       "phoneId": "iphone-duo",
       "reason": "ambiguous-product-match"
     },
     {
-      "phoneId": "iphone-16e",
+      "phoneId": "xiaomi-mi-17-5g-standard-edition-dual-sim-td-lte-in-512gb-25113pn0ei-xiaomi-pudding",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "redmi-10a-sport",
       "reason": "ambiguous-product-match"
     },
     {
-      "phoneId": "apple-iphone-16e-5g-a3212-dual-sim-td-lte-us-128gb-apple-iphone-175",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-16e-5g-a3408-dual-sim-td-lte-mea-ca-mx-128gb-apple-iphone-175",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-16e-5g-a3409-global-dual-sim-td-lte-128gb-apple-iphone-175",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-16e-5g-a3410-dual-sim-td-lte-cn-128gb-apple-iphone-175",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "iphone-17",
+      "phoneId": "poco-f7-ultra",
       "reason": "ambiguous-product-match"
     },
     {
-      "phoneId": "apple-iphone-17-5g-a3519-dual-sim-td-lte-mea-jp-mx-ca-256gb-apple-iphone-183",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-17-5g-a3520-global-dual-sim-td-lte-256gb-apple-iphone-183",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-17-5g-a3521-dual-sim-td-lte-cn-256gb-apple-iphone-183",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-17-5g-uw-a3258-dual-sim-td-lte-us-256gb-apple-iphone-183",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "iphone-17-pro",
+      "phoneId": "oppo-find-x9s",
       "reason": "ambiguous-product-match"
     },
     {
-      "phoneId": "apple-iphone-17-pro-5g-a3522-dual-sim-td-lte-mea-jp-mx-ca-256gb-apple-iphone-181",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-5g-a3522-dual-sim-td-lte-mea-jp-mx-ca-1tb-apple-iphone-181",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-5g-a3523-global-dual-sim-td-lte-256gb-apple-iphone-181",
+      "phoneId": "vivo-x300s",
       "reason": "ambiguous-product-match"
     },
     {
-      "phoneId": "apple-iphone-17-pro-5g-a3523-global-dual-sim-td-lte-1tb-apple-iphone-181",
+      "phoneId": "14x-5g",
       "reason": "ambiguous-product-match"
     },
     {
-      "phoneId": "apple-iphone-17-pro-5g-a3524-dual-sim-td-lte-cn-256gb-apple-iphone-181",
+      "phoneId": "gt-10-pro",
       "reason": "ambiguous-product-match"
     },
     {
-      "phoneId": "apple-iphone-17-pro-5g-a3524-dual-sim-td-lte-cn-1tb-apple-iphone-181",
+      "phoneId": "camon-20-premier",
       "reason": "ambiguous-product-match"
     },
     {
-      "phoneId": "apple-iphone-17-pro-5g-uw-a3256-dual-sim-td-lte-us-256gb-apple-iphone-181",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-5g-uw-a3256-dual-sim-td-lte-us-1tb-apple-iphone-181",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "iphone-17-pro-max",
+      "phoneId": "asus-rog-phone-9-5g-dual-sim-td-lte-us-256gb-ai2501-asus-i2501",
       "reason": "ambiguous-product-match"
     },
     {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3525-dual-sim-td-lte-mea-jp-mx-ca-256gb-apple-iphone-182",
+      "phoneId": "honor-magic-8-pro",
       "reason": "no-confident-product-match"
     },
     {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3525-dual-sim-td-lte-mea-jp-mx-ca-1tb-apple-iphone-182",
+      "phoneId": "google-pixel-11",
+      "reason": "no-valid-new-offers"
+    },
+    {
+      "phoneId": "motorola-moto-e15-2025-global-dual-sim-td-lte-64gb-xt2523-6-motorola-lamu",
       "reason": "no-confident-product-match"
     },
     {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3525-dual-sim-td-lte-mea-jp-mx-ca-2tb-apple-iphone-182",
+      "phoneId": "huawei-enjoy-90-plus-dual-sim-td-lte-cn-128gb-juy-al50-changxiang-90-plus-huawei-judy-c",
       "reason": "no-confident-product-match"
     },
     {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3526-global-dual-sim-td-lte-256gb-apple-iphone-182",
+      "phoneId": "nothing-phone-3",
+      "reason": "no-valid-new-offers"
+    },
+    {
+      "phoneId": "oneplus-12-5g-premium-edition-global-dual-sim-td-lte-512gb-cph2581-bbk-waffle",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "xperia-1-vi",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "nokia-c300-2023-td-lte-us-32gb-hmd-orion",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "galaxy-a37",
       "reason": "ambiguous-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3526-global-dual-sim-td-lte-1tb-apple-iphone-182",
-      "reason": "ambiguous-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3526-global-dual-sim-td-lte-2tb-apple-iphone-182",
-      "reason": "ambiguous-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3527-dual-sim-td-lte-cn-256gb-apple-iphone-182",
-      "reason": "ambiguous-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3527-dual-sim-td-lte-cn-1tb-apple-iphone-182",
-      "reason": "ambiguous-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-a3527-dual-sim-td-lte-cn-2tb-apple-iphone-182",
-      "reason": "ambiguous-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-uw-a3257-dual-sim-td-lte-us-256gb-apple-iphone-182",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-uw-a3257-dual-sim-td-lte-us-1tb-apple-iphone-182",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-17-pro-max-5g-uw-a3257-dual-sim-td-lte-us-2tb-apple-iphone-182",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "iphone-air",
-      "reason": "ambiguous-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-air-1st-gen-5g-a3260-dual-sim-td-lte-mea-na-256gb-apple-iphone-184",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-air-1st-gen-5g-a3260-dual-sim-td-lte-mea-na-1tb-apple-iphone-184",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-air-1st-gen-5g-a3516-dual-sim-td-lte-jp-256gb-apple-iphone-184",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-air-1st-gen-5g-a3516-dual-sim-td-lte-jp-1tb-apple-iphone-184",
-      "reason": "no-confident-product-match"
-    },
-    {
-      "phoneId": "apple-iphone-air-1st-gen-5g-a3517-global-dual-sim-td-lte-256gb-apple-iphone-184",
-      "reason": "no-confident-product-match"
     }
   ]
 }
