@@ -14,7 +14,10 @@ Jika endpoint TechAPI tidak tersedia, contoh lokal tetap dapat digunakan. Katalo
 
 ## Fitur
 
-- Pencarian katalog smartphone lintas merek dan model.
+- Pencarian katalog berbentuk dropdown: daftar hasil tidak tampil sampai pengguna mengetik minimal dua karakter.
+- Hasil pencarian dibatasi pada merek populer yang umum dikenal di Indonesia dan model rilis 2018 ke atas.
+- Menampilkan model dasar saja; varian penyimpanan/RAM yang duplikat tidak memenuhi daftar pencarian.
+- Maksimal dua belas saran ditampilkan per pencarian, diurutkan berdasarkan kecocokan nama dan tahun rilis.
 - Maksimal tiga perangkat dipilih untuk perbandingan bersamaan.
 - Detail perangkat dimuat saat dipilih, bukan memuat semua detail sekaligus.
 - Tabel berdampingan, header dan label spesifikasi sticky, serta filter tampilkan yang berbeda saja.
@@ -33,6 +36,14 @@ Indeks dan detail diambil dari static JSON berikut:
 - https://gettechapi.github.io/TechAPI/v1/smartphones/<slug>/index.json
 
 File search berisi properti `fields` dan `rows`. Kode mencari posisi kolom berdasarkan nama di `fields`, bukan mengunci posisi kolom. Satu indeks katalog dimuat untuk pencarian; detail hanya dimuat ketika perangkat dipilih, maksimal tiga.
+
+### Filter model yang ditampilkan
+
+- Merek yang diizinkan: Apple, ASUS, Google, HONOR, Huawei, Infinix, iQOO, itel, Motorola, Nokia, Nothing, OnePlus, OPPO, POCO, realme, Redmi, Samsung, Sony, TECNO, vivo, dan Xiaomi.
+- Tahun rilis minimal 2018. Record tanpa tahun rilis tidak ditampilkan.
+- Untuk grup model dengan beberapa varian, hanya record model dasar yang ditampilkan; spesifikasi RAM/storage diambil dari record detail tersebut.
+- Nama berupa kode model mentah pendek (contoh kode alfanumerik) disaring agar daftar lebih mudah dikenali.
+- Filter ini adalah kurasi UI, bukan klaim bahwa merek atau model lain tidak valid. Data yang tersaring tidak dihapus dari provider eksternal.
 
 Dokumentasi upstream melaporkan 97.881 record varian smartphone (43.325 produk) dan 27% record terverifikasi pada snapshot dataset yang didokumentasikan. Cakupan dapat berubah dan bukan daftar lengkap semua model. Field yang kosong tetap ditampilkan sebagai -.
 

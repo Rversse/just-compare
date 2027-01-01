@@ -3,9 +3,16 @@
    Jangan pernah menaruh API key/vendor secret di file JavaScript browser. */
 const DATA_URL = "./phones.json";
 const TECH_API_BASE = "https://gettechapi.github.io/TechAPI/v1";
-const MAX_RESULTS = 24;
+const MAX_RESULTS = 12;
+const MIN_QUERY_LENGTH = 2;
+const MIN_CATALOG_YEAR = 2018;
+const FAMILIAR_BRANDS = new Set([
+  "apple", "asus", "google", "honor", "huawei", "infinix", "iqoo",
+  "itel", "motorola", "nokia", "nothing", "oneplus", "oppo",
+  "poco", "realme", "redmi", "samsung", "sony", "tecno", "vivo", "xiaomi"
+]);
 const state = {
-  data: null, selected: [], query: "", differencesOnly: false,
+  data: null, selected: [], query: "", searchOpen: false, differencesOnly: false,
   detailPending: new Set(), catalogError: ""
 };
 
@@ -42,25 +49,38 @@ async function loadRemoteCatalog() {
   }
   const positions = new Map(index.fields.map((field, position) => [field, position]));
   const field = (row, key) => positions.has(key) ? (row[positions.get(key)] ?? null) : null;
+  const seenModels = new Set();
   const remote = index.rows.map(row => {
     const slug = field(row, "slug");
     const name = field(row, "name");
-    if (!slug || !name) return null;
-    const brand = prettifyBrand(field(row, "brand"));
+    const brandSlug = String(field(row, "brand") || "").toLowerCase();
+    const releaseYear = Number(field(row, "year"));
+    const baseModelSlug = field(row, "base_model_slug");
+    if (!slug || !name || !FAMILIAR_BRANDS.has(brandSlug)) return null;
+    if (!Number.isInteger(releaseYear) || releaseYear < MIN_CATALOG_YEAR) return null;
+    if (baseModelSlug && String(baseModelSlug) !== String(slug)) return null;
+    if (/^[A-Z0-9_-]{2,10}$/.test(String(name).trim())) return null;
+
+    const modelKey = `${brandSlug}:${baseModelSlug || slug}`;
+    if (seenModels.has(modelKey)) return null;
+    seenModels.add(modelKey);
+
+    const brand = prettifyBrand(brandSlug);
     const ram = field(row, "ram_gb");
     const storage = field(row, "storage_options_gb");
     const variantLabel = [ram ? `${ram} GB RAM` : "",
       Array.isArray(storage) && storage.length ? storage.map(size => `${size} GB`).join("/") : ""
     ].filter(Boolean).join(" · ");
     return {
-      id: String(slug), slug: String(slug), name: String(name), brand,
-      provider: "techapi", variantLabel, specs: {},
+      id: String(slug), slug: String(slug), name: String(name), brand, brandSlug,
+      releaseYear, provider: "techapi", variantLabel, specs: {},
       source: { name:"TechAPI", urls:[], checkedAt:"-", status:"unverified" }
     };
   }).filter(Boolean);
+
   const existing = new Set(dataIds());
   state.data.phones.push(...remote.filter(phone => !existing.has(phone.id)));
-  $("#catalogStatus").textContent = `${Number(index.count || remote.length).toLocaleString("id-ID")} varian terindeks dari TechAPI. Dataset merupakan subset kurasi, bukan daftar lengkap seluruh HP.`;
+  $("#catalogStatus").textContent = `Katalog siap: ${remote.length.toLocaleString("id-ID")} model dari merek populer (rilis ${MIN_CATALOG_YEAR} ke atas). Ketik minimal 2 karakter untuk mencari.`;
   return true;
 }
 
@@ -225,21 +245,45 @@ function findBestIndexes(values, better) {
   return available.filter(item => item.number === bestValue).map(item => item.index);
 }
 function renderOptions() {
-  const query = state.query.trim().toLocaleLowerCase("id");
+  const rawQuery = state.query.trim();
+  const dropdown = $("#phoneOptions");
+  const shouldShow = state.searchOpen && rawQuery.length >= MIN_QUERY_LENGTH;
+  dropdown.hidden = !shouldShow;
+  $("#phoneSearch").setAttribute("aria-expanded", String(shouldShow));
+
+  if (!shouldShow) {
+    dropdown.innerHTML = "";
+    $("#selectionCount").textContent = `${state.selected.length} / 3 HP dipilih`;
+    return;
+  }
+
+  const query = rawQuery.toLocaleLowerCase("id");
   const allMatches = state.data.phones.filter(phone =>
     `${phone.name} ${phone.brand} ${phone.variantLabel || ""}`.toLocaleLowerCase("id").includes(query)
   );
+  allMatches.sort((a, b) => {
+    const rank = phone => {
+      const name = phone.name.toLocaleLowerCase("id");
+      const brand = phone.brand.toLocaleLowerCase("id");
+      if (name === query) return 0;
+      if (name.startsWith(query)) return 1;
+      if (brand.startsWith(query)) return 2;
+      return 3;
+    };
+    return rank(a) - rank(b) || (b.releaseYear || 0) - (a.releaseYear || 0) || a.name.localeCompare(b.name, "id");
+  });
+
   const matches = allMatches.slice(0, MAX_RESULTS);
-  $("#phoneOptions").innerHTML = matches.length ? matches.map(phone => {
+  dropdown.innerHTML = matches.length ? matches.map(phone => {
     const checked = state.selected.includes(phone.id);
     const disabled = !checked && state.selected.length >= 3;
     return `<button class="phone-option" type="button" data-add="${escapeHtml(phone.id)}" aria-pressed="${checked}" ${disabled ? "disabled" : ""}>
       <span class="option-check">${checked ? "✓" : ""}</span><span class="option-copy"><strong>${escapeHtml(phone.name)}</strong>
       <small>${escapeHtml(phone.brand)}${phone.variantLabel ? ` · ${escapeHtml(phone.variantLabel)}` : ""}</small></span>
     </button>`;
-  }).join("") : `<p class="source-note">Tidak ada perangkat yang cocok dengan pencarian.</p>`;
+  }).join("") : `<p class="source-note">Tidak ada HP populer yang cocok. Coba nama model atau merek lain.</p>`;
   if (allMatches.length > MAX_RESULTS) {
-    $("#phoneOptions").innerHTML += `<p class="source-note">Menampilkan ${MAX_RESULTS} dari ${allMatches.length.toLocaleString("id-ID")} hasil. Persempit pencarian.</p>`;
+    dropdown.innerHTML += `<p class="source-note">Menampilkan ${MAX_RESULTS} dari ${allMatches.length.toLocaleString("id-ID")} hasil. Persempit pencarian.</p>`;
   }
   $("#selectionCount").textContent = `${state.selected.length} / 3 HP dipilih`;
 }
@@ -347,13 +391,26 @@ function toggleTheme() {
   $("#themeButton").textContent = next === "dark" ? "☼" : "☾";
 }
 function bindEvents() {
+  $("#phoneSearch").addEventListener("focus", () => {
+    state.searchOpen = true;
+    renderOptions();
+  });
   $("#phoneSearch").addEventListener("input", event => {
     state.query = event.target.value;
+    state.searchOpen = true;
     renderOptions();
+  });
+  $("#phoneSearch").addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      state.searchOpen = false;
+      renderOptions();
+      $("#phoneSearch").blur();
+    }
   });
   $("#clearSearch").addEventListener("click", () => {
     $("#phoneSearch").value = "";
     state.query = "";
+    state.searchOpen = false;
     renderOptions();
     $("#phoneSearch").focus();
   });
@@ -367,6 +424,11 @@ function bindEvents() {
   document.addEventListener("click", event => {
     const button = event.target.closest("[data-remove]");
     if (button) removePhone(button.dataset.remove);
+
+    if (!event.target.closest(".search-area") && state.searchOpen) {
+      state.searchOpen = false;
+      renderOptions();
+    }
   });
   $("#differencesOnly").addEventListener("change", event => {
     state.differencesOnly = event.target.checked;
