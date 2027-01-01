@@ -80,6 +80,15 @@ assert.equal(
 );
 assert.equal(
   offerMatchesVariant(
+    { ram_gb:8, storage_gb:256, variant_label:"12GB / 256GB" },
+    { name:"Samsung Galaxy S25 12GB 256GB" },
+    { ramGb:12, storageGb:256 }
+  ),
+  false,
+  "conflicting structured variant metadata overrides a matching product title"
+);
+assert.equal(
+  offerMatchesVariant(
     { listing_condition:"new", is_multi_variant:true },
     { name:"Samsung Galaxy S25 12GB 256GB" },
     { ramGb:12, storageGb:256 }
