@@ -44,7 +44,7 @@ function findNumericAttribute(value, keyPattern, depth = 0) {
     if (keyPattern.test(key)) {
       if (typeof child === "number" && Number.isFinite(child)) return child;
       if (typeof child === "string") {
-        const match = child.match(/\b+(?:[.,]\\d+)?/);
+        const match = child.match(/\s+(?:[.,]\\d+)?/);
         if (match) return Number(match[0].replace(",", "."));
       }
     }
@@ -86,8 +86,8 @@ export function offerMatchesVariant(offer, product, variant) {
     ...collectVariantLabels(offer),
     ...collectVariantLabels(product)
   ];
-  const ramText = new RegExp(`(?:\\b${ramTarget}\\s*gb\\b|\\b${ramTarget}\\s*[/+|]\\s*${storageTarget}\\b)`, "i");
-  const storageText = new RegExp(`\\b${storageTarget}\\s*gb\\b`, "i");
+  const ramText = new RegExp(`(?:\\b${ramTarget}\s*gb\\b|\\b${ramTarget}\s*[/+|]\s*${storageTarget}\\b)`, "i");
+  const storageText = new RegExp(`\\b${storageTarget}\s*gb\\b`, "i");
   return labels.some(label => ramText.test(label) && storageText.test(label));
 }
 
@@ -112,7 +112,7 @@ async function apiGet(path, apiKey) {
   });
   if (!response.ok) {
     const remaining = response.headers.get("X-Quota-Remaining");
-    const detail = (await response.text().catch(() => "")).slice(0, 240).replace(/\b+/g, " ");
+    const detail = (await response.text().catch(() => "")).slice(0, 240).replace(/\s+/g, " ");
     throw new Error("DPrice HTTP " + response.status +
       (remaining ? " (quota remaining " + remaining + ")" : "") +
       (detail ? ": " + detail : ""));
