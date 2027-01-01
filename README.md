@@ -81,7 +81,7 @@ File utama:
 - `data/catalog-index.json`: snapshot katalog ringkas dari TechAPI; frontend memakainya lebih dulu dan fallback ke static API jika snapshot kosong.
 - `data/prices.json`: snapshot penawaran marketplace Indonesia dalam IDR dari DPrice.
 - `data/exchange-rates.json`: snapshot kurs referensi USD/IDR dari Frankfurter.
-- `data/price-watchlist.json`: model/varian yang boleh dicari di DPrice. Default kosong agar tidak menghabiskan kuota.
+- `data/price-watchlist.json`: watchlist DPrice yang dibuat otomatis dari katalog TechAPI, maksimal 40 model/varian dasar per siklus.
 - `data/benchmarks.json`: kontrak observasi benchmark. Default kosong sampai sumber resmi/berizin tersedia.
 - `scripts/lib/normalizer.mjs`: validasi nilai, prioritas sumber, dan aturan mata uang.
 - `scripts/providers/techapi.mjs`: adapter katalog smartphone TechAPI.
@@ -107,10 +107,10 @@ API listing harga global GSMArena melalui Anysite tersedia sebagai layanan komer
 ### Harga Indonesia (opsional)
 
 1. Buat API key DPrice dan simpan di GitHub repository **Settings → Secrets and variables → Actions** dengan nama `DPRICE_API_KEY`.
-2. Isi `data/price-watchlist.json` hanya dengan model yang sudah dipastikan ada di katalog TechAPI. Setiap entry harus berisi `phoneId` (slug), `brand`, `model`, `query`, dan `variant: { ramGb, storageGb, label }`. Adapter menolak listing yang tidak memiliki bukti metadata RAM/storage yang cocok; listing multi-varian yang ambigu tidak dimasukkan.
-3. Jalankan workflow **Refresh Indonesia smartphone prices** secara manual atau tunggu jadwal mingguan.
+2. Jalankan workflow **Refresh Indonesia smartphone prices** secara manual atau tunggu jadwal mingguan. Workflow lebih dulu memperbarui katalog TechAPI bila rilis berubah, lalu membuat watchlist otomatis maksimal 40 model dengan varian RAM/storage eksplisit. Tidak perlu mengisi watchlist manual.
+3. Adapter DPrice menolak listing yang tidak memiliki bukti metadata RAM/storage yang cocok; listing multi-varian yang ambigu tidak dimasukkan.
 4. Workflow mengambil listing baru, melewati penawaran yang ditandai anomali oleh provider, menyimpan snapshot IDR, lalu membuka PR. Workflow tidak pernah commit langsung ke `main`.
-5. Maksimal 80 item watchlist per siklus (maksimal 160 request normal). Nilai harga adalah observasi listing, bukan harga checkout final.
+5. Satu siklus normal maksimal sekitar 80 request DPrice (dua request per model), di bawah kuota gratis yang didokumentasikan. Nilai harga adalah observasi listing, bukan harga checkout final.
 6. Setiap refresh menambahkan satu titik riwayat per hari untuk masing-masing model (refresh manual pada hari yang sama mengganti titik hari itu), dibatasi maksimal 52 titik. Grafik di halaman detail adalah riwayat snapshot mingguan KomparasiHP, bukan histori listing penuh dari DPrice.
 
 API key hanya dipakai di GitHub Actions Secret. Jangan mengirim atau menaruhnya di `app.js`, `index.html`, `phones.json`, maupun file hasil build. Jika secret belum diatur atau watchlist kosong, refresh harga dilewati tanpa gagal.
@@ -186,6 +186,7 @@ just-compare/
 │   ├── providers/techapi.mjs
 │   ├── providers/dprice.mjs
 │   ├── build-catalog.mjs
+│   ├── build-price-watchlist.mjs
 │   ├── refresh-prices.mjs
 │   ├── refresh-exchange-rates.mjs
 │   └── test-data-engine.mjs
@@ -230,7 +231,7 @@ Tiga perangkat contoh dari gambar referensi tetap berstatus **unverified**. Nila
 - Favorit dan riwayat hanya tersimpan pada browser/perangkat yang dipakai. Tidak ada akun atau sinkronisasi lintas perangkat.
 - Rekomendasi mengambil skor TechAPI untuk kandidat yang dibatasi pada model terbaru dan model dengan RAM/baterai tinggi; skor kosong tidak dibuat. Skor performa bukan FPS game dan tidak menggantikan pengujian independen.
 - Ekspor PDF menggunakan fitur Print browser. Tata letak print disederhanakan ke tabel komparasi; pengguna memilih "Save as PDF" pada dialog cetak.
-- Filter harga IDR, batas anggaran rekomendasi, dan panel harga di detail menjadi aktif jika snapshot DPrice memiliki observasi untuk perangkat tersebut. Tanpa API key dan watchlist, status harga tetap belum tersedia.
+- Filter harga IDR, batas anggaran rekomendasi, dan panel harga di detail menjadi aktif jika snapshot DPrice memiliki observasi untuk perangkat tersebut. Tanpa API key, refresh DPrice dilewati. Saat API key tersedia, watchlist dibuat otomatis dari katalog TechAPI.
 - Riwayat pada grafik adalah snapshot mingguan yang dikumpulkan workflow KomparasiHP, maksimum 52 titik. Ini tidak sama dengan seluruh histori listing DPrice.
 - Login, sinkronisasi favorit antarperangkat, dan admin panel tetap memerlukan backend/database.
 - Variasi RAM/storage ditampilkan jika dicantumkan oleh indeks. Varian region/jaringan tidak dijanjikan bila metadata sumber tidak menyediakannya.
