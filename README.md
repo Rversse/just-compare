@@ -102,7 +102,7 @@ Dokumentasi provider: [TechAPI](https://github.com/GetTechAPI/TechAPI), [DPrice 
 ### Harga Indonesia (opsional)
 
 1. Buat API key DPrice dan simpan di GitHub repository **Settings → Secrets and variables → Actions** dengan nama `DPRICE_API_KEY`.
-2. Isi `data/price-watchlist.json` hanya dengan model yang sudah dipastikan ada di katalog TechAPI. Setiap entry harus berisi `phoneId` (slug), `brand`, `model`, dan `query` yang menyebut varian yang tepat.
+2. Isi `data/price-watchlist.json` hanya dengan model yang sudah dipastikan ada di katalog TechAPI. Setiap entry harus berisi `phoneId` (slug), `brand`, `model`, `query`, dan `variant: { ramGb, storageGb, label }`. Adapter menolak listing yang tidak memiliki bukti metadata RAM/storage yang cocok; listing multi-varian yang ambigu tidak dimasukkan.
 3. Jalankan workflow **Refresh Indonesia smartphone prices** secara manual atau tunggu jadwal mingguan.
 4. Workflow mengambil listing baru, melewati penawaran yang ditandai anomali oleh provider, menyimpan snapshot IDR, lalu membuka PR. Workflow tidak pernah commit langsung ke `main`.
 5. Maksimal 80 item watchlist per siklus (maksimal 160 request normal). Nilai harga adalah observasi listing, bukan harga checkout final.
@@ -118,7 +118,7 @@ Workflow **Refresh smartphone catalog snapshot** berjalan mingguan dan dapat dij
 
 - Jangan menganggap skor kategori TechAPI sebagai AnTuTu, Geekbench, atau 3DMark.
 - Benchmark mentah baru boleh masuk jika suite/version, platform, model/varian, score/unit, tanggal, dan source URL diketahui. Highlight hanya aktif saat kelompok pengujian yang dibandingkan identik.
-- Harga hanya dibandingkan jika sama-sama IDR, kondisi barang sama, dan varian memori/region sesuai.
+- Harga hanya dibandingkan jika sama-sama IDR, kondisi barang sama, dan varian memori/region sesuai. Penawaran yang tidak memiliki bukti kecocokan RAM/storage tidak ditampilkan sebagai harga model.
 - Nilai sumber berbeda disimpan sebagai kandidat; sumber terverifikasi tidak ditimpa sumber yang belum diverifikasi.
 - Harga USD global tidak dikonversi menjadi harga pasar Indonesia.
 
@@ -233,6 +233,7 @@ Tiga perangkat contoh dari gambar referensi tetap berstatus **unverified**. Nila
 - `msrp_usd` bukan harga Indonesia dan tidak digunakan untuk menghitung harga Rupiah.
 - Status resmi Indonesia, TKDN, garansi distributor, PWM, video, focal length, autofocus, UFS, benchmark mentah, dan informasi lain yang tidak disediakan sumber akan tetap -.
 - Status `verified` mengikuti metadata record TechAPI. Tanggal `updated_at` ditampilkan sebagai tanggal pembaruan dataset, bukan klaim bahwa semua field diperiksa pada tanggal tersebut.
+- Komparasi menampilkan sumber dan tanggal di setiap sel yang memiliki metadata. Harga marketplace berstatus observasi belum terverifikasi sampai pembelian/checkout diperiksa pengguna.
 - Highlight muncul saat sedikitnya dua perangkat memiliki angka valid di metrik yang sama. Highlight tidak menilai kualitas perangkat secara keseluruhan.
 - Jangan scraping GSMArena.
 
