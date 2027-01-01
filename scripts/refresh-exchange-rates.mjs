@@ -13,7 +13,7 @@ async function refreshExchangeRate() {
   const data = await response.json();
   if (data.base !== "USD" || data.quote !== "IDR" ||
       !Number.isFinite(data.rate) || data.rate <= 0 ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(data.date || ""))) {
+      !/^\d{4}-\d{2}-\d{2}$/.test(String(data.date || ""))) {
     throw new Error("Respons USD/IDR dari Frankfurter tidak valid.");
   }
 
@@ -29,7 +29,7 @@ async function refreshExchangeRate() {
     sourceUrl: ENDPOINT,
     note: "Kurs referensi, bukan kurs transaksi bank/kartu. Estimasi MSRP tidak termasuk pajak, bea masuk, ongkir, atau selisih kurs pembayaran."
   };
-  await writeFile(OUTPUT_PATH, JSON.stringify(snapshot, null, 2) + "\\n", "utf8");
+  await writeFile(OUTPUT_PATH, JSON.stringify(snapshot, null, 2) + "\n", "utf8");
   console.log("Updated USD/IDR reference rate: 1 USD = " + data.rate + " IDR (" + data.date + ").");
   return snapshot;
 }
