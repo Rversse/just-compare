@@ -33,6 +33,7 @@ const automaticWatchlist = buildAutomaticPriceWatchlist({
     ["no-variant","No variant metadata","google",2025,"no-variant",null,[],true]
   ]
 });
+console.log("WATCHLIST_DEBUG", JSON.stringify(automaticWatchlist.map(item => ({ phoneId:item.phoneId, brand:item.brand, model:item.model }))));
 assert.equal(automaticWatchlist.length, 3, "watchlist should contain unique verified base models across brands");
 assert.deepEqual(automaticWatchlist.map(item => item.phoneId), ["samsung-galaxy-s25","apple-iphone-17","oppo-reno-14"], "watchlist should round-robin across brands");
 assert.equal(automaticWatchlist[0].variant.ramGb,12, "must use the canonical base model RAM, not a duplicate regional variant");
