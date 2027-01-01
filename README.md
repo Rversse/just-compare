@@ -125,7 +125,7 @@ Workflow **Refresh smartphone catalog snapshot** berjalan mingguan dan dapat dij
 - Benchmark mentah baru boleh masuk jika suite/version, platform, model/varian, score/unit, tanggal, dan source URL diketahui. Highlight hanya aktif saat kelompok pengujian yang dibandingkan identik.
 - Harga hanya dibandingkan jika sama-sama IDR, kondisi barang sama, dan varian memori/region sesuai. Penawaran yang tidak memiliki bukti kecocokan RAM/storage tidak ditampilkan sebagai harga model.
 - Nilai sumber berbeda disimpan sebagai kandidat; sumber terverifikasi tidak ditimpa sumber yang belum diverifikasi.
-- Harga USD global tidak dikonversi menjadi harga pasar Indonesia.
+- Harga USD global ditampilkan terpisah sebagai MSRP referensi dan boleh dikonversi ke estimasi IDR hanya dengan kurs bertanggal; angka hasil konversi tidak diperlakukan sebagai harga pasar Indonesia.
 
 ## Menjalankan data engine lokal
 
