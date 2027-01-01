@@ -2,8 +2,171 @@
   "schemaVersion": 1,
   "provider": "dprice",
   "currency": "IDR",
-  "status": "not-configured",
-  "generatedAt": null,
+  "status": "updated",
+  "generatedAt": "2027-01-01T04:48:09.443Z",
+  "requestCount": 32,
+  "quotaNote": "Paket gratis DPrice mencantumkan 1.000 request/hari dan 30 request/menit. Watchlist dibatasi agar pemakaian tetap rendah.",
   "observations": [],
-  "note": "Harga baru tersedia setelah DPRICE_API_KEY disimpan sebagai GitHub Actions Secret dan price-watchlist.json berisi model yang sudah dipastikan."
+  "errors": [
+    {
+      "phoneId": "iphone-17e",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "iphone-duo",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "asus-rog-phone-10-pro-edition",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "pixel-10a",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "google-pixel-11",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "huawei-enjoy-90-dual-sim-td-lte-cn-128gb-juy-al80-changxiang-90-huawei-judy-b",
+      "reason": "DPrice HTTP 422"
+    },
+    {
+      "phoneId": "huawei-enjoy-90-dual-sim-td-lte-cn-256gb-juy-al80-changxiang-90-huawei-judy-b",
+      "reason": "DPrice HTTP 422"
+    },
+    {
+      "phoneId": "huawei-enjoy-90-plus-dual-sim-td-lte-cn-128gb-juy-al50-changxiang-90-plus-huawei-judy-c",
+      "reason": "DPrice HTTP 422"
+    },
+    {
+      "phoneId": "huawei-enjoy-90-plus-dual-sim-td-lte-cn-256gb-juy-al50-changxiang-90-plus-huawei-judy-c",
+      "reason": "DPrice HTTP 422"
+    },
+    {
+      "phoneId": "huawei-enjoy-90-pro-max-4g-dual-sim-td-lte-cn-128gb-chz-al00-huawei-chenzhen",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "huawei-enjoy-90-pro-max-4g-dual-sim-td-lte-cn-256gb-chz-al00-huawei-chenzhen",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "huawei-enjoy-90-pro-max-4g-dual-sim-td-lte-cn-512gb-chz-al00-huawei-chenzhen",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "huawei-enjoy-90m-plus-dual-sim-td-lte-cn-128gb-juy-al50-changxiang-90-m-plus-huawei-judy-c",
+      "reason": "DPrice HTTP 422"
+    },
+    {
+      "phoneId": "huawei-enjoy-90m-plus-dual-sim-td-lte-cn-256gb-juy-al50-changxiang-90-m-plus-huawei-judy-c",
+      "reason": "DPrice HTTP 422"
+    },
+    {
+      "phoneId": "huawei-mate-80-pro-max-wind-edition-dual-sim-td-lte-cn-1tb-sgt-al10-fengchiban-huawei-sagittariusw",
+      "reason": "DPrice HTTP 422"
+    },
+    {
+      "phoneId": "huawei-mate-80-pro-max-wind-edition-dual-sim-td-lte-cn-512gb-sgt-al10-fengchiban-huawei-sagittariusw",
+      "reason": "DPrice HTTP 422"
+    },
+    {
+      "phoneId": "huawei-mate-80-pro-premium-edition-global-dual-sim-td-lte-512gb-sgt-lx9-sgt-l29-huawei-sagittarius",
+      "reason": "DPrice HTTP 422"
+    },
+    {
+      "phoneId": "huawei-mate-80-pro-premium-edition-global-td-lte-512gb-sgt-lx9-sgt-l09-huawei-sagittarius",
+      "reason": "DPrice HTTP 422"
+    },
+    {
+      "phoneId": "huawei-mate-x7-4g-global-dual-sim-td-lte-512gb-del-lx9-del-l29-huawei-delphi",
+      "reason": "DPrice HTTP 422"
+    },
+    {
+      "phoneId": "huawei-nova-15-4g-global-dual-sim-td-lte-256gb-psn-lx9-psn-l29-huawei-pushkin",
+      "reason": "DPrice HTTP 422"
+    },
+    {
+      "phoneId": "huawei-nova-15-4g-global-dual-sim-td-lte-512gb-psn-lx9-psn-l29-huawei-pushkin",
+      "reason": "DPrice HTTP 422"
+    },
+    {
+      "phoneId": "huawei-nova-15-4g-global-td-lte-512gb-psn-lx9-psn-l09-huawei-pushkin",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "huawei-nova-15-max-4g-global-dual-sim-td-lte-256gb-chz-lx1-chz-l21-huawei-chenzhen",
+      "reason": "DPrice HTTP 422"
+    },
+    {
+      "phoneId": "huawei-nova-15-max-4g-global-td-lte-256gb-chz-lx1-chz-l01-huawei-chenzhen",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "huawei-nova-15-pro-4g-global-dual-sim-td-lte-256gb-kle-lx9-kle-l29-huawei-klee",
+      "reason": "DPrice HTTP 422"
+    },
+    {
+      "phoneId": "huawei-nova-15-pro-4g-global-dual-sim-td-lte-512gb-kle-lx9-kle-l29-huawei-klee",
+      "reason": "DPrice HTTP 422"
+    },
+    {
+      "phoneId": "huawei-nova-15-pro-4g-global-td-lte-512gb-kle-lx9-kle-l09-huawei-klee",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "huawei-nova-15-ultra-4g-dual-sim-td-lte-cn-1tb-sly-al00-huawei-shelley",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "huawei-nova-15-ultra-4g-dual-sim-td-lte-cn-256gb-sly-al00-huawei-shelley",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "huawei-nova-15-ultra-4g-dual-sim-td-lte-cn-512gb-sly-al00-huawei-shelley",
+      "reason": "no-confident-product-match"
+    },
+    {
+      "phoneId": "infinix-note-60",
+      "reason": "no-valid-new-offers"
+    },
+    {
+      "phoneId": "oppo-find-x9-ultra",
+      "reason": "no-valid-new-offers"
+    },
+    {
+      "phoneId": "oppo-find-x9s",
+      "reason": "no-valid-new-offers"
+    },
+    {
+      "phoneId": "galaxy-a37",
+      "reason": "no-valid-new-offers"
+    },
+    {
+      "phoneId": "galaxy-a57",
+      "reason": "no-valid-new-offers"
+    },
+    {
+      "phoneId": "galaxy-s26",
+      "reason": "no-valid-new-offers"
+    },
+    {
+      "phoneId": "galaxy-s26-ultra",
+      "reason": "no-valid-new-offers"
+    },
+    {
+      "phoneId": "galaxy-s26-plus",
+      "reason": "no-valid-new-offers"
+    },
+    {
+      "phoneId": "samsung-galaxy-z-flip-8",
+      "reason": "no-valid-new-offers"
+    },
+    {
+      "phoneId": "samsung-sm-a076b-ds-galaxy-a07-5g-2026-premium-edition-global-dual-sim-td-lte-128gb-samsung-a076",
+      "reason": "DPrice HTTP 422"
+    }
+  ]
 }
