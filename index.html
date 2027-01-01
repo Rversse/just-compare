@@ -29,15 +29,17 @@
 
     <section class="picker panel" aria-labelledby="pickerTitle">
       <div class="section-heading">
-        <div><h2 id="pickerTitle">Pilih perangkat</h2><p>Cari nama model atau merek HP. Varian memori bisa muncul sebagai pilihan terpisah.</p></div>
+        <div><h2 id="pickerTitle">Pilih perangkat</h2><p>Ketik minimal 2 karakter untuk mencari model atau merek HP populer.</p></div>
       </div>
-      <div class="search-wrap">
-        <span aria-hidden="true">⌕</span>
-        <input id="phoneSearch" type="search" placeholder="Cari HP, misalnya vivo..." autocomplete="off" aria-label="Cari HP">
-        <button id="clearSearch" class="clear-search" type="button" aria-label="Hapus pencarian">×</button>
+      <p id="catalogStatus" class="catalog-status" role="status" aria-live="polite">Menyiapkan katalog HP populer…</p>
+      <div class="search-area">
+        <div class="search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input id="phoneSearch" type="search" placeholder="Cari HP, misalnya Samsung, iPhone, vivo..." autocomplete="off" aria-label="Cari HP" aria-controls="phoneOptions" aria-expanded="false">
+          <button id="clearSearch" class="clear-search" type="button" aria-label="Hapus pencarian">×</button>
+        </div>
+        <div id="phoneOptions" class="phone-options" hidden aria-live="polite"></div>
       </div>
-      <p id="catalogStatus" class="catalog-status" role="status" aria-live="polite">Memuat data katalog…</p>
-      <div id="phoneOptions" class="phone-options" aria-live="polite"></div>
       <div id="selectedPhones" class="selected-phones"></div>
     </section>
 
