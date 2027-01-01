@@ -44,7 +44,7 @@ function findNumericAttribute(value, keyPattern, depth = 0) {
     if (keyPattern.test(key)) {
       if (typeof child === "number" && Number.isFinite(child)) return child;
       if (typeof child === "string") {
-        const match = child.match(/\${ch}+(?:[.,]\\d+)?/);
+        const match = child.match(/\b+(?:[.,]\\d+)?/);
         if (match) return Number(match[0].replace(",", "."));
       }
     }
@@ -112,7 +112,7 @@ async function apiGet(path, apiKey) {
   });
   if (!response.ok) {
     const remaining = response.headers.get("X-Quota-Remaining");
-    const detail = (await response.text().catch(() => "")).slice(0, 240).replace(/\${ch}+/g, " ");
+    const detail = (await response.text().catch(() => "")).slice(0, 240).replace(/\b+/g, " ");
     throw new Error("DPrice HTTP " + response.status +
       (remaining ? " (quota remaining " + remaining + ")" : "") +
       (detail ? ": " + detail : ""));
