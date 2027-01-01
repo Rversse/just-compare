@@ -172,6 +172,22 @@ export async function refreshDPrice() {
       observation.productId = String(productId);
       observation.sourceUrl = "https://dprice.id";
       observation.note = "Penawaran baru; harga dan stok dapat berubah di marketplace.";
+
+      // Riwayat lokal: satu titik per hari agar refresh manual tidak menggandakan observasi.
+      const prior = oldByPhone.get(item.phoneId);
+      const history = Array.isArray(prior?.history) ? [...prior.history] : [];
+      const historyPoint = {
+        date: observedAt.slice(0, 10),
+        observedAt,
+        minPrice: observation.minPrice,
+        maxPrice: observation.maxPrice,
+        offerCount: observation.offerCount
+      };
+      const sameDayIndex = history.findIndex(point => point.date === historyPoint.date);
+      if (sameDayIndex >= 0) history[sameDayIndex] = historyPoint;
+      else history.push(historyPoint);
+      history.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      observation.history = history.slice(-52);
       nextByPhone.set(item.phoneId, observation);
     } catch (error) {
       errors.push({ phoneId: item.phoneId, reason: error.message });
