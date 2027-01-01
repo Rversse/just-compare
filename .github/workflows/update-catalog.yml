@@ -1,0 +1,57 @@
+name: Refresh smartphone catalog snapshot
+
+on:
+  schedule:
+    - cron: "17 2 * * 1"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Force rebuild even when upstream release has not changed"
+        required: false
+        default: "false"
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: refresh-smartphone-catalog
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Refresh normalized TechAPI index
+        run: |
+          if [ "${{ inputs.force }}" = "true" ]; then
+            node scripts/build-catalog.mjs --force
+          else
+            node scripts/build-catalog.mjs
+          fi
+      - name: Open catalog update PR
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "data: refresh normalized smartphone catalog"
+          title: "data: refresh smartphone catalog snapshot"
+          body: |
+            Automated weekly refresh from the public TechAPI static JSON index.
+
+            - Filters to familiar smartphone brands and 2018+ releases.
+            - Preserves source release and CC BY-SA 4.0 attribution.
+            - Does not download every full detail record.
+            - Review generated changes before merging.
+          branch: automation/refresh-phone-catalog
+          delete-branch: true
+          add-paths: |
+            data/catalog-index.json
+            data/providers.json
