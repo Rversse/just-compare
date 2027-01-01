@@ -109,7 +109,7 @@ API listing harga global GSMArena melalui Anysite tersedia sebagai layanan komer
 1. Buat API key DPrice dan simpan di GitHub repository **Settings → Secrets and variables → Actions** dengan nama `DPRICE_API_KEY`.
 2. Jalankan workflow **Refresh Indonesia smartphone prices** secara manual atau tunggu jadwal mingguan. Workflow lebih dulu memperbarui katalog TechAPI bila rilis berubah, lalu membuat watchlist otomatis maksimal 40 model dengan varian RAM/storage eksplisit. Tidak perlu mengisi watchlist manual.
 3. Adapter DPrice menolak listing yang tidak memiliki bukti metadata RAM/storage yang cocok; listing multi-varian yang ambigu tidak dimasukkan.
-4. Workflow mengambil listing baru, melewati penawaran yang ditandai anomali oleh provider, menyimpan snapshot IDR, lalu membuka PR. Workflow tidak pernah commit langsung ke `main`.
+4. Workflow berjalan otomatis setiap hari pukul 10:41 WIB dan dapat dijalankan manual bila diperlukan. Jika snapshot berubah, workflow langsung commit file harga/watchlist ke `main`; tidak perlu membuat atau menggabungkan PR secara manual.
 5. Satu siklus normal maksimal sekitar 80 request DPrice (dua request per model), di bawah kuota gratis yang didokumentasikan. Nilai harga adalah observasi listing, bukan harga checkout final.
 6. Setiap refresh menambahkan satu titik riwayat per hari untuk masing-masing model (refresh manual pada hari yang sama mengganti titik hari itu), dibatasi maksimal 52 titik. Grafik di halaman detail adalah riwayat snapshot mingguan KomparasiHP, bukan histori listing penuh dari DPrice.
 
