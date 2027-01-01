@@ -148,15 +148,75 @@
       "items": [
         {
           "id": "main_camera",
-          "label": "Utama"
+          "label": "Utama · megapiksel"
+        },
+        {
+          "id": "main_aperture",
+          "label": "Utama · aperture"
+        },
+        {
+          "id": "main_focal",
+          "label": "Utama · focal length"
+        },
+        {
+          "id": "main_sensor",
+          "label": "Utama · sensor"
+        },
+        {
+          "id": "main_ois",
+          "label": "Utama · OIS"
+        },
+        {
+          "id": "main_af",
+          "label": "Utama · autofocus"
         },
         {
           "id": "telephoto",
-          "label": "Telefoto"
+          "label": "Telefoto · megapiksel"
+        },
+        {
+          "id": "tele_aperture",
+          "label": "Telefoto · aperture"
+        },
+        {
+          "id": "tele_focal",
+          "label": "Telefoto · focal length"
+        },
+        {
+          "id": "tele_sensor",
+          "label": "Telefoto · sensor"
+        },
+        {
+          "id": "tele_ois",
+          "label": "Telefoto · OIS"
+        },
+        {
+          "id": "tele_af",
+          "label": "Telefoto · autofocus"
         },
         {
           "id": "ultrawide",
-          "label": "Ultrawide"
+          "label": "Ultrawide · megapiksel"
+        },
+        {
+          "id": "ultra_aperture",
+          "label": "Ultrawide · aperture"
+        },
+        {
+          "id": "ultra_focal",
+          "label": "Ultrawide · focal length"
+        },
+        {
+          "id": "ultra_sensor",
+          "label": "Ultrawide · sensor"
+        },
+        {
+          "id": "ultra_ois",
+          "label": "Ultrawide · OIS"
+        },
+        {
+          "id": "ultra_af",
+          "label": "Ultrawide · autofocus"
         },
         {
           "id": "other_camera",
@@ -164,7 +224,7 @@
         },
         {
           "id": "video_rear",
-          "label": "Perekaman video"
+          "label": "Perekaman video belakang"
         }
       ]
     },
@@ -174,11 +234,23 @@
       "items": [
         {
           "id": "selfie",
-          "label": "Kamera selfie"
+          "label": "Kamera selfie · megapiksel"
+        },
+        {
+          "id": "selfie_aperture",
+          "label": "Kamera selfie · aperture"
+        },
+        {
+          "id": "selfie_sensor",
+          "label": "Kamera selfie · sensor"
+        },
+        {
+          "id": "selfie_ois",
+          "label": "Kamera selfie · OIS"
         },
         {
           "id": "video_front",
-          "label": "Video kamera depan"
+          "label": "Perekaman video depan"
         }
       ]
     },
@@ -426,6 +498,51 @@
           },
           "video_rear": {
             "display": "-"
+          },
+          "main_aperture": {
+            "display": "-"
+          },
+          "main_focal": {
+            "display": "-"
+          },
+          "main_sensor": {
+            "display": "-"
+          },
+          "main_ois": {
+            "display": "-"
+          },
+          "main_af": {
+            "display": "-"
+          },
+          "tele_aperture": {
+            "display": "-"
+          },
+          "tele_focal": {
+            "display": "-"
+          },
+          "tele_sensor": {
+            "display": "-"
+          },
+          "tele_ois": {
+            "display": "-"
+          },
+          "tele_af": {
+            "display": "-"
+          },
+          "ultra_aperture": {
+            "display": "-"
+          },
+          "ultra_focal": {
+            "display": "-"
+          },
+          "ultra_sensor": {
+            "display": "-"
+          },
+          "ultra_ois": {
+            "display": "-"
+          },
+          "ultra_af": {
+            "display": "-"
           }
         },
         "front_camera": {
@@ -433,6 +550,15 @@
             "display": "50 MP"
           },
           "video_front": {
+            "display": "-"
+          },
+          "selfie_aperture": {
+            "display": "-"
+          },
+          "selfie_sensor": {
+            "display": "-"
+          },
+          "selfie_ois": {
             "display": "-"
           }
         },
@@ -628,6 +754,51 @@
           },
           "video_rear": {
             "display": "-"
+          },
+          "main_aperture": {
+            "display": "-"
+          },
+          "main_focal": {
+            "display": "-"
+          },
+          "main_sensor": {
+            "display": "-"
+          },
+          "main_ois": {
+            "display": "-"
+          },
+          "main_af": {
+            "display": "-"
+          },
+          "tele_aperture": {
+            "display": "-"
+          },
+          "tele_focal": {
+            "display": "-"
+          },
+          "tele_sensor": {
+            "display": "-"
+          },
+          "tele_ois": {
+            "display": "-"
+          },
+          "tele_af": {
+            "display": "-"
+          },
+          "ultra_aperture": {
+            "display": "-"
+          },
+          "ultra_focal": {
+            "display": "-"
+          },
+          "ultra_sensor": {
+            "display": "-"
+          },
+          "ultra_ois": {
+            "display": "-"
+          },
+          "ultra_af": {
+            "display": "-"
           }
         },
         "front_camera": {
@@ -635,6 +806,15 @@
             "display": "50 MP"
           },
           "video_front": {
+            "display": "-"
+          },
+          "selfie_aperture": {
+            "display": "-"
+          },
+          "selfie_sensor": {
+            "display": "-"
+          },
+          "selfie_ois": {
             "display": "-"
           }
         },
@@ -830,6 +1010,51 @@
           },
           "video_rear": {
             "display": "-"
+          },
+          "main_aperture": {
+            "display": "-"
+          },
+          "main_focal": {
+            "display": "-"
+          },
+          "main_sensor": {
+            "display": "-"
+          },
+          "main_ois": {
+            "display": "-"
+          },
+          "main_af": {
+            "display": "-"
+          },
+          "tele_aperture": {
+            "display": "-"
+          },
+          "tele_focal": {
+            "display": "-"
+          },
+          "tele_sensor": {
+            "display": "-"
+          },
+          "tele_ois": {
+            "display": "-"
+          },
+          "tele_af": {
+            "display": "-"
+          },
+          "ultra_aperture": {
+            "display": "-"
+          },
+          "ultra_focal": {
+            "display": "-"
+          },
+          "ultra_sensor": {
+            "display": "-"
+          },
+          "ultra_ois": {
+            "display": "-"
+          },
+          "ultra_af": {
+            "display": "-"
           }
         },
         "front_camera": {
@@ -837,6 +1062,15 @@
             "display": "32 MP"
           },
           "video_front": {
+            "display": "-"
+          },
+          "selfie_aperture": {
+            "display": "-"
+          },
+          "selfie_sensor": {
+            "display": "-"
+          },
+          "selfie_ois": {
             "display": "-"
           }
         },
