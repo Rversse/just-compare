@@ -29,12 +29,12 @@ function stripBrandPrefix(value, brand) {
 export function normalizePriceSearchName(name, brand) {
   let value = String(name || "").trim();
   value = value
-    .replace(/\\s*\\((?:Apple|Huawei|Judy|Changxiang|China|Global|India|Europe|USA)[^)]*\\)/gi, " ")
-    .replace(/\\b\\d+(?:[.,]\\d+)?\\s*(?:gb|tb)\\b/gi, " ")
-    .replace(/\\b(?:dual\\s*sim|td-lte|lte|cn|global|india|europe|usa|5g\\s*nr)\\b/gi, " ")
-    .replace(/\\b[A-Z]{1,3}\\d{3,5}[A-Z]?\\b/g, " ")
-    .replace(/\\b[A-Z]{2,5}-[A-Z0-9-]{2,}\\b/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/\s*\((?:Apple|Huawei|Judy|Changxiang|China|Global|India|Europe|USA)[^)]*\)/gi, " ")
+    .replace(/\b\d+(?:[.,]\d+)?\s*(?:gb|tb)\b/gi, " ")
+    .replace(/\b(?:dual\s*sim|td-lte|lte|cn|global|india|europe|usa|5g\s*nr)\b/gi, " ")
+    .replace(/\b[A-Z]{1,3}\d{3,5}[A-Z]?\b/g, " ")
+    .replace(/\b[A-Z]{2,5}-[A-Z0-9-]{2,}\b/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
   value = stripBrandPrefix(value, brand);
   return value;
@@ -43,8 +43,8 @@ export function normalizePriceSearchName(name, brand) {
 function modelGroupKey(model, brand, year) {
   // Connectivity labels and regional SKUs describe variants, not a separate base model.
   const identity = model.toLowerCase()
-    .replace(/\\b(?:4g|5g)\\b/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/\b(?:4g|5g)\b/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
   return brand.toLowerCase() + ":" + identity + ":" + year;
 }
@@ -111,7 +111,7 @@ export function buildAutomaticPriceWatchlist(index, { maxItems = DEFAULT_MAX_ITE
       brand,
       brandKey,
       model: cleanName,
-      query: (brand + " " + cleanName).replace(/\\s+/g, " ").trim(),
+      query: (brand + " " + cleanName).replace(/\s+/g, " ").trim(),
       variant: {
         ramGb,
         storageGb: preferredStorage,
