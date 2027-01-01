@@ -129,6 +129,15 @@ assert.equal(
 );
 assert.equal(
   offerMatchesVariant(
+    { listing_condition:"new", ram_gb:"12 GB", storage_gb:"256 GB" },
+    { name:"Samsung Galaxy S25" },
+    { ramGb:12, storageGb:256 }
+  ),
+  true,
+  "string-valued structured memory attributes should be parsed correctly"
+);
+assert.equal(
+  offerMatchesVariant(
     { listing_condition:"new", is_multi_variant:true },
     { name:"Samsung Galaxy S25 12GB 256GB" },
     { ramGb:12, storageGb:256 }
