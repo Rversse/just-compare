@@ -37,7 +37,7 @@ jobs:
             if (ids.has(phone.id)) throw new Error("Duplicate phone id: " + phone.id);
             ids.add(phone.id);
           }
-          for (const file of ["index.html", "styles.css", "app.js", "phones.json"]) {
+          for (const file of ["index.html", "styles.css", "features.css", "app.js", "phones.json"]) {
             if (!fs.existsSync(file)) throw new Error("Missing required file: " + file);
           }
           console.log("Validated " + data.phones.length + " local records and " + data.categories.length + " categories.");

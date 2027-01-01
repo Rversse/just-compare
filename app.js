@@ -49,6 +49,29 @@ async function loadRemoteCatalog() {
   }
   const positions = new Map(index.fields.map((field, position) => [field, position]));
   const field = (row, key) => positions.has(key) ? (row[positions.get(key)] ?? null) : null;
+
+  // Simpan grup varian dari indeks ringkas; detail setiap varian tetap dimuat on demand.
+  const variantGroups = {};
+  for (const row of index.rows) {
+    const slug = field(row, "slug");
+    const brandSlug = String(field(row, "brand") || "").toLowerCase();
+    const releaseYear = Number(field(row, "year"));
+    if (!slug || !FAMILIAR_BRANDS.has(brandSlug) ||
+        !Number.isInteger(releaseYear) || releaseYear < MIN_CATALOG_YEAR) continue;
+    const baseSlug = String(field(row, "base_model_slug") || slug);
+    const group = variantGroups[baseSlug] ||= [];
+    group.push({
+      slug: String(slug), name: String(field(row, "name") || slug),
+      ramGb: field(row, "ram_gb"),
+      storageOptions: Array.isArray(field(row, "storage_options_gb")) ? field(row, "storage_options_gb") : [],
+      releaseYear, variant: field(row, "variant") || null
+    });
+  }
+  for (const variants of Object.values(variantGroups)) {
+    variants.sort((a,b) => (a.slug === b.slug ? -1 : 0) || (a.ramGb || 0) - (b.ramGb || 0));
+  }
+  window.__phoneVariantGroups = variantGroups;
+
   const seenModels = new Set();
   const remote = index.rows.map(row => {
     const slug = field(row, "slug");
@@ -73,6 +96,13 @@ async function loadRemoteCatalog() {
     ].filter(Boolean).join(" · ");
     return {
       id: String(slug), slug: String(slug), name: String(name), brand, brandSlug,
+      releaseYear, ramGb: typeof ram === "number" ? ram : null,
+      storageOptions: Array.isArray(storage) ? storage : [],
+      socSlug: field(row, "soc") || "",
+      batteryMah: typeof field(row, "battery_mah") === "number" ? field(row, "battery_mah") : null,
+      displaySize: typeof field(row, "display.size_inch") === "number" ? field(row, "display.size_inch") : null,
+      msrpUsd: typeof field(row, "msrp_usd") === "number" ? field(row, "msrp_usd") : null,
+      priceIdr: null,
       releaseYear, provider: "techapi", variantLabel, specs: {},
       source: { name:"TechAPI", urls:[], checkedAt:"-", status:"unverified" }
     };
@@ -181,6 +211,9 @@ function mapRemoteSpecs(detail, phone) {
   set("benchmark","geekbench_multi","-"); set("benchmark","3dmark","-"); set("benchmark","battery_score","-");
 
   phone.specs = specs;
+  phone.remoteDetail = detail;
+  phone.score = detail.score || null;
+  phone.priceUsd = typeof detail.msrp_usd === "number" ? detail.msrp_usd : null;
   phone.source = {
     name:"TechAPI", urls:Array.isArray(detail.source_urls) ? detail.source_urls : [],
     checkedAt:(detail.updated_at || detail.created_at || "").slice(0,10) || "-",
@@ -460,6 +493,8 @@ async function init() {
 
     restoreFromUrl();
     render();
+    window.__komparasiApp = { state, render, addPhone, removePhone, selectedPhones, mapRemoteSpecs };
+    if (typeof window.initExtendedFeatures === "function") window.initExtendedFeatures();
   } catch (error) {
     console.error(error);
     $("#catalogStatus").textContent = "Data lokal tidak dapat dimuat.";
@@ -467,3 +502,250 @@ async function init() {
   }
 }
 document.addEventListener("DOMContentLoaded", init);
+
+
+/* -------------------------------------------------------------------------
+   Fitur statis lanjutan: jelajah, detail, varian, favorit, riwayat,
+   rekomendasi berbasis skor sumber, salin tabel, dan ekspor PDF.
+   ------------------------------------------------------------------------- */
+(() => {
+  "use strict";
+  const FAV_KEY = "komparasihp:favorites:v1";
+  const HISTORY_KEY = "komparasihp:history:v1";
+  const PAGE_SIZE = 24;
+  let app = null;
+  let activeView = "compare";
+  let selectedDetail = null;
+  let selectedDetailPhone = null;
+  let explorePage = 1;
+  let recommendationLoaded = false;
+  let recommendationLoading = false;
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const safeText = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+  const toast = message => { const el=$("#toast"); if(!el)return; el.textContent=message; el.classList.add("show"); window.setTimeout(()=>el.classList.remove("show"),2200); };
+  const readList = key => { try { const x=JSON.parse(localStorage.getItem(key)||"[]"); return Array.isArray(x)?x.filter(v=>typeof v==="string"):[]; } catch { return []; } };
+  const writeList = (key,value) => { try { localStorage.setItem(key,JSON.stringify(value)); } catch(e) { console.warn("Penyimpanan browser tidak tersedia.",e); } };
+  const getPhone = id => app?.state?.data?.phones?.find(p=>p.id===id||p.slug===id)||null;
+  const favorites = () => readList(FAV_KEY);
+  const historyItems = () => readList(HISTORY_KEY);
+  const isFavorite = id => favorites().includes(id);
+  function resolvePhone(id) {
+    const existing=getPhone(id); if(existing)return existing;
+    for(const [baseSlug,variants] of Object.entries(window.__phoneVariantGroups||{})) {
+      const v=variants.find(item=>item.slug===id); if(!v)continue;
+      const base=getPhone(baseSlug); if(!base)return null;
+      const clone={...base,id:v.slug,slug:v.slug,name:v.name||base.name,
+        variantLabel:[typeof v.ramGb==="number"?v.ramGb+" GB RAM":"",
+          Array.isArray(v.storageOptions)&&v.storageOptions.length?v.storageOptions.map(n=>n+" GB").join("/"):""].filter(Boolean).join(" · "),
+        ramGb:v.ramGb??base.ramGb??null,storageOptions:v.storageOptions||base.storageOptions||[],
+        baseModelSlug:baseSlug,specs:{},detailLoaded:false,
+        source:{name:"TechAPI",urls:[],checkedAt:"-",status:"unverified"}};
+      app.state.data.phones.push(clone); return clone;
+    }
+    return null;
+  }
+  function toggleFavorite(id) {
+    const list=favorites(), next=list.includes(id)?list.filter(x=>x!==id):[id,...list];
+    writeList(FAV_KEY,next); renderLibrary(); renderExplore();
+    if(selectedDetailPhone?.id===id)renderDetailActions();
+    toast(next.includes(id)?"HP disimpan ke favorit.":"HP dihapus dari favorit.");
+  }
+  function addHistory(id) { writeList(HISTORY_KEY,[id,...historyItems().filter(x=>x!==id)].slice(0,25)); }
+  function page(id) { const el=document.createElement("section"); el.id=id; el.className="feature-view"; el.hidden=true; return el; }
+  function buildFeatureViews() {
+    const main=$("main.page"), compare=document.createElement("div");
+    compare.id="compareView"; compare.className="compare-view";
+    while(main.firstChild)compare.append(main.firstChild);
+    main.append(compare);
+    const nav=document.createElement("nav"); nav.className="main-nav"; nav.setAttribute("aria-label","Navigasi utama");
+    nav.innerHTML='<div class="main-nav-inner"><button type="button" class="nav-tab" data-feature-view="compare">Komparasi</button><button type="button" class="nav-tab" data-feature-view="explore">Jelajahi HP</button><button type="button" class="nav-tab" data-feature-view="recommendations">Rekomendasi</button><button type="button" class="nav-tab" data-feature-view="library">Favorit & riwayat</button></div>';
+    $(".topbar").insertAdjacentElement("afterend",nav);
+    const explore=page("exploreView");
+    explore.innerHTML='<div class="feature-heading"><div><p class="eyebrow">KATALOG SMARTPHONE</p><h1>Jelajahi HP</h1><p class="feature-muted">Saring model berdasarkan merek, tahun rilis, RAM, dan chipset.</p></div><span id="exploreCount" class="count-pill">Memuat katalog…</span></div><section class="panel filter-panel"><div class="filter-grid"><label>Nama model<input id="exploreQuery" type="search" placeholder="Cari nama HP…"></label><label>Merek<select id="filterBrand"><option value="">Semua merek</option></select></label><label>Tahun rilis<select id="filterYear"><option value="">Semua tahun</option></select></label><label>RAM minimal<select id="filterRam"><option value="">Semua RAM</option><option value="4">4 GB</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="12">12 GB</option><option value="16">16 GB</option></select></label><label>Chipset mengandung<input id="filterChipset" type="search" placeholder="Contoh: Snapdragon"></label><label>Harga Indonesia<input type="text" value="Belum tersedia" disabled aria-label="Filter harga Indonesia belum tersedia"></label></div><p class="field-note">Filter harga belum aktif karena katalog tidak menyediakan harga pasar Indonesia terstruktur. MSRP global USD tidak dikonversi menjadi harga Rupiah.</p><button id="resetFilters" class="secondary-button" type="button">Reset filter</button></section><div id="exploreResults" class="device-grid" aria-live="polite"></div><div class="load-more-wrap"><button id="loadMoreExplore" class="secondary-button" type="button">Muat lebih banyak</button></div>';
+    const recommendations=page("recommendationsView");
+    recommendations.innerHTML='<div class="feature-heading"><div><p class="eyebrow">PILIH BERDASARKAN KEBUTUHAN</p><h1>Rekomendasi HP</h1><p class="feature-muted">Urutan berdasarkan skor kategori yang diterbitkan penyedia data.</p></div></div><section class="panel recommendation-panel"><label class="recommend-select">Kebutuhan<select id="recommendCategory"><option value="overall">Keseimbangan keseluruhan</option><option value="performance">Gaming & performa</option><option value="camera">Fotografi</option><option value="battery">Baterai</option><option value="display">Layar</option></select></label><p class="field-note">Skor 0–100 TechAPI merupakan skor turunan spesifikasi, bukan hasil pengujian independen KomparasiHP. Skor performa bukan FPS game. Skor kosong tidak diestimasi.</p></section><p id="recommendationStatus" class="field-note" role="status">Pilih kategori untuk memuat kandidat.</p><div id="recommendationResults" class="device-grid"></div>';
+    const library=page("libraryView");
+    library.innerHTML='<div class="feature-heading"><div><p class="eyebrow">TERSIMPAN DI BROWSER INI</p><h1>Favorit & riwayat</h1><p class="feature-muted">Data disimpan secara lokal dan tidak tersinkron ke perangkat lain.</p></div></div><section class="library-section"><div class="section-heading"><h2>HP favorit</h2><span id="favoriteCount" class="count-pill">0 perangkat</span></div><div id="favoriteResults" class="device-grid"></div></section><section class="library-section"><div class="section-heading"><h2>Terakhir dilihat</h2><button id="clearHistory" class="text-button" type="button">Hapus riwayat</button></div><div id="historyResults" class="device-grid"></div></section>';
+    const detail=page("detailView"); detail.classList.add("detail-view");
+    detail.innerHTML='<div class="detail-back-row"><button id="backFromDetail" class="secondary-button" type="button">← Kembali</button><span class="detail-route-note">Detail perangkat</span></div><div id="detailContent"></div>';
+    main.append(explore,recommendations,library,detail);
+    const actions=document.createElement("div"); actions.className="compare-actions";
+    actions.innerHTML='<button id="copyCompare" class="secondary-button" type="button">Salin tabel</button><button id="exportCompare" class="primary-button" type="button">Ekspor PDF</button>';
+    $(".compare-toolbar").append(actions);
+    nav.addEventListener("click",e=>{const b=e.target.closest("[data-feature-view]");if(b)navigate(b.dataset.featureView);});
+    main.addEventListener("click",handleActions);
+    $("#exploreQuery").addEventListener("input",()=>{explorePage=1;renderExplore();});
+    ["filterBrand","filterYear","filterRam"].forEach(id=>$("#"+id).addEventListener("change",()=>{explorePage=1;renderExplore();}));
+    $("#filterChipset").addEventListener("input",()=>{explorePage=1;renderExplore();});
+    $("#resetFilters").addEventListener("click",resetFilters);
+    $("#loadMoreExplore").addEventListener("click",()=>{explorePage++;renderExplore();});
+    $("#recommendCategory").addEventListener("change",renderRecommendations);
+    $("#clearHistory").addEventListener("click",()=>{writeList(HISTORY_KEY,[]);renderLibrary();toast("Riwayat dihapus.");});
+    $("#backFromDetail").addEventListener("click",()=>navigate("explore"));
+    $("#copyCompare").addEventListener("click",copyComparison);
+    $("#exportCompare").addEventListener("click",()=>window.print());
+    window.addEventListener("popstate",syncRoute);
+    populateFilters();
+  }
+  function navigate(view,slug="") {
+    activeView=view; const url=new URL(location.href);
+    if(view==="compare")url.searchParams.delete("view");else url.searchParams.set("view",view);
+    if(view==="detail"&&slug)url.searchParams.set("detail",slug);else url.searchParams.delete("detail");
+    history.pushState({},"",url);renderRoute();
+    if(view==="explore")renderExplore();if(view==="library")renderLibrary();
+    if(view==="recommendations")renderRecommendations();if(view==="detail"&&slug)openDetail(slug,false);
+  }
+  function syncRoute() {
+    const params=new URLSearchParams(location.search),slug=params.get("detail");
+    activeView=slug?"detail":(params.get("view")||"compare");renderRoute();
+    if(activeView==="explore")renderExplore();if(activeView==="library")renderLibrary();
+    if(activeView==="recommendations")renderRecommendations();if(activeView==="detail"&&slug)openDetail(slug,false);
+  }
+  function renderRoute() {
+    const pages={compare:$("#compareView"),explore:$("#exploreView"),recommendations:$("#recommendationsView"),library:$("#libraryView"),detail:$("#detailView")};
+    if(!pages[activeView])activeView="compare";
+    Object.entries(pages).forEach(([key,el])=>el.hidden=key!==activeView);
+    $$("[data-feature-view]").forEach(button=>{const active=button.dataset.featureView===activeView||(activeView==="detail"&&button.dataset.featureView==="explore");button.classList.toggle("active",active);button.setAttribute("aria-current",active?"page":"false");});
+    const titles={compare:"Komparasi HP",explore:"Jelajahi HP",recommendations:"Rekomendasi HP",library:"Favorit & Riwayat"};
+    document.title=(activeView==="detail"&&selectedDetailPhone?selectedDetailPhone.name:titles[activeView]||"Komparasi HP")+" — KomparasiHP";
+    window.scrollTo({top:0,behavior:"auto"});
+  }
+  function populateFilters() {
+    const phones=app.state.data.phones.filter(p=>p.provider==="techapi");
+    const brands=[...new Set(phones.map(p=>p.brand).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id"));
+    const years=[...new Set(phones.map(p=>p.releaseYear).filter(Number.isInteger))].sort((a,b)=>b-a);
+    $("#filterBrand").innerHTML='<option value="">Semua merek</option>'+brands.map(b=>'<option value="'+safeText(b.toLowerCase())+'">'+safeText(b)+"</option>").join("");
+    $("#filterYear").innerHTML='<option value="">Semua tahun</option>'+years.map(y=>'<option value="'+y+'">'+y+"</option>").join("");
+  }
+  function resetFilters() {
+    ["exploreQuery","filterChipset"].forEach(id=>$("#"+id).value="");
+    ["filterBrand","filterYear","filterRam"].forEach(id=>$("#"+id).value="");explorePage=1;renderExplore();
+  }
+  function card(phone) {
+    const fav=isFavorite(phone.id);
+    const summary=[typeof phone.ramGb==="number"?phone.ramGb+" GB RAM":"",typeof phone.batteryMah==="number"?phone.batteryMah.toLocaleString("id-ID")+" mAh":"",typeof phone.displaySize==="number"?String(phone.displaySize).replace(".",",")+" inci":""].filter(Boolean).join(" · ");
+    return '<article class="device-card"><div class="device-card-top"><span class="device-brand">'+safeText(phone.brand||"Merek tidak diketahui")+'</span><button class="favorite-toggle '+(fav?"is-favorite":"")+'" type="button" data-feature-favorite="'+safeText(phone.id)+'">'+(fav?"★":"☆")+'</button></div><h3>'+safeText(phone.name)+'</h3><p class="device-subtitle">'+safeText([phone.brand,phone.releaseYear||"",phone.variantLabel||""].filter(Boolean).join(" · "))+'</p><p class="device-spec-preview">'+safeText(summary||"Spesifikasi ringkas belum tersedia")+'</p><div class="device-card-actions"><button class="secondary-button" type="button" data-open-detail="'+safeText(phone.id)+'">Lihat detail</button><button class="primary-button" type="button" data-feature-compare="'+safeText(phone.id)+'">Bandingkan</button></div></article>';
+  }
+  function renderExplore() {
+    if(!app?.state?.data)return;
+    const query=$("#exploreQuery").value.trim().toLowerCase(),brand=$("#filterBrand").value,year=Number($("#filterYear").value)||null,ram=Number($("#filterRam").value)||null,chip=$("#filterChipset").value.trim().toLowerCase();
+    const matches=app.state.data.phones.filter(p=>p.provider==="techapi"&&(!query||(p.name+" "+p.brand).toLowerCase().includes(query))&&(!brand||String(p.brand).toLowerCase()===brand)&&(!year||p.releaseYear===year)&&(!ram||(typeof p.ramGb==="number"&&p.ramGb>=ram))&&(!chip||String(p.socSlug||"").toLowerCase().includes(chip))).sort((a,b)=>(b.releaseYear||0)-(a.releaseYear||0)||a.name.localeCompare(b.name,"id"));
+    const visible=matches.slice(0,explorePage*PAGE_SIZE);
+    $("#exploreCount").textContent=matches.length.toLocaleString("id-ID")+" model";
+    $("#exploreResults").innerHTML=visible.length?visible.map(card).join(""):'<div class="empty-state grid-empty"><strong>Tidak ada model yang cocok</strong><p>Ubah atau kurangi filter pencarian.</p></div>';
+    $("#loadMoreExplore").hidden=visible.length>=matches.length;
+  }
+  function renderLibrary() {
+    const resolve=ids=>ids.map(id=>resolvePhone(id)||getPhone(id)).filter(Boolean);
+    const fav=resolve(favorites()),recent=resolve(historyItems());
+    $("#favoriteCount").textContent=fav.length+" perangkat";
+    $("#favoriteResults").innerHTML=fav.length?fav.map(card).join(""):'<div class="empty-state grid-empty"><strong>Belum ada HP favorit</strong><p>Simpan HP dengan ikon bintang pada kartu atau detail.</p></div>';
+    $("#historyResults").innerHTML=recent.length?recent.map(card).join(""):'<div class="empty-state grid-empty"><strong>Belum ada riwayat</strong><p>Perangkat yang dibuka akan muncul di sini.</p></div>';
+  }
+  async function fetchDetail(slug) {
+    const key="komparasihp:detail:"+slug;
+    try{const cached=sessionStorage.getItem(key);if(cached)return JSON.parse(cached);}catch{}
+    const response=await fetch("https://gettechapi.github.io/TechAPI/v1/smartphones/"+encodeURIComponent(slug)+"/index.json",{cache:"default"});
+    if(!response.ok)throw new Error("Detail perangkat tidak tersedia (HTTP "+response.status+").");
+    const detail=await response.json();try{sessionStorage.setItem(key,JSON.stringify(detail));}catch{}
+    return detail;
+  }
+  function detailSource(detail) {
+    const urls=(Array.isArray(detail.source_urls)?detail.source_urls:[]).map(url=>{try{const u=new URL(url);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}}).filter(Boolean);
+    return '<div class="detail-source"><span class="status-chip '+(detail.verified===true?"status-verified":"status-unverified")+'">'+(detail.verified===true?"Terverifikasi":"Belum diverifikasi")+'</span><span>Diperbarui: '+safeText((detail.updated_at||"").slice(0,10)||"-")+"</span>"+urls.slice(0,3).map((url,i)=>'<a href="'+safeText(url)+'" target="_blank" rel="noopener noreferrer">Sumber '+(i+1)+"</a>").join("")+"</div>";
+  }
+  function detailScores(detail) {
+    const score=detail.score||{},items=[["Keseluruhan","overall"],["Performa","performance"],["Kamera","camera"],["Baterai","battery"],["Layar","display"]].filter(([,key])=>typeof score[key]==="number");
+    return items.length?'<div class="score-grid">'+items.map(([label,key])=>'<div class="score-card"><span>'+label+'</span><strong>'+score[key].toFixed(1)+'</strong><small>/ 100 · skor TechAPI</small></div>').join("")+"</div>":"";
+  }
+  function renderDetailActions() {
+    if(!selectedDetailPhone)return;const fav=isFavorite(selectedDetailPhone.id);
+    $("#detailActions").innerHTML='<button class="secondary-button" type="button" data-feature-favorite="'+safeText(selectedDetailPhone.id)+'">'+(fav?"★ Hapus favorit":"☆ Simpan favorit")+'</button><button class="primary-button" type="button" data-feature-compare="'+safeText(selectedDetailPhone.id)+'">Bandingkan HP ini</button><button id="copyDetailSpecs" class="secondary-button" type="button">Salin spesifikasi</button>';
+    $("#copyDetailSpecs").addEventListener("click",copyDetail);
+  }
+  function renderDetail(detail,phone,slug) {
+    selectedDetail=detail;selectedDetailPhone=phone;
+    let image="";try{const u=new URL(detail.image_url||"");if(["http:","https:"].includes(u.protocol))image=u.href;}catch{}
+    const imageHtml=image?'<div class="detail-image-wrap"><img src="'+safeText(image)+'" alt="'+safeText(detail.name)+'" loading="lazy"><small>'+safeText(detail.image_attribution||"Foto dari Wikimedia Commons")+(detail.image_license?" · "+safeText(detail.image_license):"")+"</small></div>":'<div class="detail-image-placeholder">Foto perangkat belum tersedia</div>';
+    const base=detail.base_model_slug||phone.baseModelSlug||phone.id,variants=(window.__phoneVariantGroups||{})[base]||[],unique=[...new Map(variants.map(v=>[v.slug,v])).values()];
+    const variantHtml=unique.length>1?'<label class="variant-select">Varian RAM / storage<select id="featureVariant">'+unique.map(v=>{const info=[typeof v.ramGb==="number"?v.ramGb+" GB RAM":"",Array.isArray(v.storageOptions)&&v.storageOptions.length?v.storageOptions.map(n=>n+" GB").join("/"):""].filter(Boolean).join(" · ");return '<option value="'+safeText(v.slug)+'" '+(v.slug===slug?"selected":"")+'>'+safeText([v.name,info].filter(Boolean).join(" — "))+"</option>";}).join("")+"</select></label>":'<p class="field-note">Pilihan varian terpisah belum tersedia dari sumber untuk model ini.</p>';
+    const mapped={...phone,specs:{}};app.mapRemoteSpecs(detail,mapped);
+    const sections=app.state.data.categories.map(c=>'<section class="detail-spec-section"><h3>'+safeText(c.name)+'</h3><div class="detail-table-wrap"><table class="detail-spec-table"><tbody>'+c.items.map(i=>'<tr><th>'+safeText(i.label)+'</th><td>'+safeText(mapped.specs?.[c.id]?.[i.id]?.display??"-")+"</td></tr>").join("")+"</tbody></table></div></section>").join("");
+    const usd=typeof detail.msrp_usd==="number"?"US$ "+detail.msrp_usd.toLocaleString("en-US")+" · MSRP global, bukan harga Indonesia":"Harga Indonesia: -";
+    $("#detailContent").innerHTML='<div class="detail-hero panel">'+imageHtml+'<div class="detail-hero-copy"><p class="eyebrow">'+safeText(detail.brand?.name||phone.brand)+'</p><h1>'+safeText(detail.name||phone.name)+'</h1><p class="detail-summary">'+safeText([detail.os,detail.os_version].filter(Boolean).join(" ")||"Spesifikasi perangkat")+'</p><p class="detail-price-note">'+safeText(usd)+'</p>'+detailSource(detail)+variantHtml+'<div id="detailActions" class="detail-actions"></div></div></div>'+detailScores(detail)+'<div class="detail-spec-grid">'+sections+'</div><p class="field-note detail-disclaimer">Tanda “-” berarti sumber tidak menyediakan informasi tersebut. Harga Indonesia dan status distribusi resmi tidak disimpulkan dari data global.</p>';
+    renderDetailActions();const select=$("#featureVariant");if(select)select.addEventListener("change",e=>openDetail(e.target.value,true));
+  }
+  function renderLocalDetail(phone) {
+    selectedDetail=null;selectedDetailPhone=phone;
+    const sections=app.state.data.categories.map(c=>'<section class="detail-spec-section"><h3>'+safeText(c.name)+'</h3><div class="detail-table-wrap"><table class="detail-spec-table"><tbody>'+c.items.map(i=>'<tr><th>'+safeText(i.label)+'</th><td>'+safeText(phone.specs?.[c.id]?.[i.id]?.display??"-")+"</td></tr>").join("")+"</tbody></table></div></section>").join("");
+    $("#detailContent").innerHTML='<div class="detail-hero panel"><div class="detail-image-placeholder">Foto perangkat belum tersedia</div><div class="detail-hero-copy"><p class="eyebrow">'+safeText(phone.brand)+'</p><h1>'+safeText(phone.name)+'</h1><p class="field-note">Data contoh lokal — belum diverifikasi.</p><div id="detailActions" class="detail-actions"></div></div></div><div class="detail-spec-grid">'+sections+"</div>";
+    renderDetailActions();
+  }
+  async function openDetail(slug,updateUrl=true) {
+    const phone=resolvePhone(slug)||getPhone(slug);
+    if(!phone){$("#detailContent").innerHTML='<div class="empty-state"><strong>Perangkat tidak ditemukan</strong></div>';return;}
+    activeView="detail";renderRoute();$("#detailContent").innerHTML='<div class="empty-state"><strong>Memuat '+safeText(phone.name)+'…</strong><p>Mengambil spesifikasi dan sumber.</p></div>';
+    selectedDetailPhone=phone;writeList(HISTORY_KEY,[slug,...historyItems().filter(x=>x!==slug)].slice(0,25));renderLibrary();
+    if(updateUrl){const u=new URL(location.href);u.searchParams.set("view","detail");u.searchParams.set("detail",slug);history.pushState({},"",u);}
+    try{if(phone.provider==="techapi")renderDetail(await fetchDetail(slug),phone,slug);else renderLocalDetail(phone);}
+    catch(error){console.error(error);$("#detailContent").innerHTML='<div class="empty-state"><strong>Detail tidak dapat dimuat</strong><p>'+safeText(error.message)+'</p><button class="secondary-button" type="button" data-open-detail="'+safeText(slug)+'">Coba lagi</button></div>';}
+  }
+  function addToCompare(id) {
+    const phone=resolvePhone(id)||getPhone(id);
+    if(!phone){toast("Model tidak ditemukan.");return;}
+    if(app.state.selected.length>=3&&!app.state.selected.includes(id)){toast("Maksimal tiga HP untuk dibandingkan.");return;}
+    app.addPhone(id);navigate("compare");
+  }
+  async function copyText(text,message) {
+    try{await navigator.clipboard.writeText(text);toast(message);}
+    catch{const el=document.createElement("textarea");el.value=text;el.style.position="fixed";el.style.opacity="0";document.body.append(el);el.select();const ok=document.execCommand("copy");el.remove();toast(ok?message:"Browser tidak mengizinkan penyalinan otomatis.");}
+  }
+  function copyComparison() {
+    const table=$("#compareRoot table");if(!table){toast("Pilih HP terlebih dahulu.");return;}
+    const lines=$$("tr",table).map(row=>$$("th,td",row).map(cell=>cell.innerText.replace(/\s+/g," ").trim()).join("\t"));
+    copyText(lines.join("\n"),"Tabel perbandingan disalin.");
+  }
+  function copyDetail() {
+    if(!selectedDetailPhone)return;const lines=[selectedDetailPhone.name,"Merek: "+selectedDetailPhone.brand,"Harga Indonesia: -"];
+    if(selectedDetail){const mapped={...selectedDetailPhone,specs:{}};app.mapRemoteSpecs(selectedDetail,mapped);app.state.data.categories.forEach(c=>{lines.push("","["+c.name+"]");c.items.forEach(i=>lines.push(i.label+": "+(mapped.specs?.[c.id]?.[i.id]?.display||"-")));});lines.push("","Sumber: "+((selectedDetail.source_urls||[]).join(", ")||"-"));}
+    else app.state.data.categories.forEach(c=>{lines.push("","["+c.name+"]");c.items.forEach(i=>lines.push(i.label+": "+(selectedDetailPhone.specs?.[c.id]?.[i.id]?.display||"-")));});
+    copyText(lines.join("\n"),"Spesifikasi HP disalin.");
+  }
+  function recommendationPool() {
+    const phones=app.state.data.phones.filter(p=>p.provider==="techapi");
+    const recent=[...phones].sort((a,b)=>(b.releaseYear||0)-(a.releaseYear||0)).slice(0,18);
+    const battery=[...phones].filter(p=>typeof p.batteryMah==="number").sort((a,b)=>b.batteryMah-a.batteryMah).slice(0,12);
+    const ram=[...phones].filter(p=>typeof p.ramGb==="number").sort((a,b)=>b.ramGb-a.ramGb).slice(0,12);
+    return [...new Map([...recent,...battery,...ram].map(p=>[p.id,p])).values()].slice(0,28);
+  }
+  async function loadRecommendationScores() {
+    if(recommendationLoaded||recommendationLoading)return;recommendationLoading=true;
+    $("#recommendationStatus").textContent="Memuat skor dari sebagian kandidat terbaru dan perangkat dengan RAM/baterai tinggi…";
+    const candidates=recommendationPool();let cursor=0;
+    const worker=async()=>{while(cursor<candidates.length){const phone=candidates[cursor++];if(phone.score)continue;try{const d=await fetchDetail(phone.id);phone.score=d.score||null;phone.remoteDetail||=d;phone.detailLoaded=true;}catch(e){console.warn("Skor tidak tersedia:",phone.id,e);}}};
+    await Promise.all(Array.from({length:4},worker));recommendationLoaded=true;recommendationLoading=false;renderRecommendations();
+  }
+  function renderRecommendations() {
+    if(!recommendationLoaded){$("#recommendationStatus").textContent=recommendationLoading?"Memuat skor rekomendasi…":"Menyiapkan kandidat rekomendasi…";loadRecommendationScores();return;}
+    const labels={overall:["overall","Skor keseluruhan"],performance:["performance","Skor performa"],camera:["camera","Skor kamera"],battery:["battery","Skor baterai"],display:["display","Skor layar"]};
+    const pair=labels[$("#recommendCategory").value]||labels.overall;
+    const ranked=recommendationPool().map(phone=>({phone,score:typeof phone.score?.[pair[0]]==="number"?phone.score[pair[0]]:null})).filter(x=>x.score!==null).sort((a,b)=>b.score-a.score).slice(0,12);
+    if(!ranked.length){$("#recommendationStatus").textContent="Belum ada "+pair[1].toLowerCase()+" yang tersedia pada kandidat terbatas ini. Skor kosong tidak diestimasi.";$("#recommendationResults").innerHTML="";return;}
+    $("#recommendationStatus").textContent="Menampilkan "+ranked.length+" kandidat dengan "+pair[1].toLowerCase()+" terpublikasi. Ini bukan peringkat seluruh katalog.";
+    $("#recommendationResults").innerHTML=ranked.map(({phone,score})=>'<article class="device-card recommendation-card"><div class="device-card-top"><span class="device-brand">'+safeText(phone.brand)+'</span><span class="score-badge">'+score.toFixed(1)+' / 100</span></div><h3>'+safeText(phone.name)+'</h3><p class="device-subtitle">'+(phone.releaseYear||"-")+" · "+safeText(phone.variantLabel||"Varian tidak dicantumkan")+'</p><p class="device-spec-preview">'+pair[1]+' dari TechAPI</p><div class="device-card-actions"><button class="secondary-button" type="button" data-open-detail="'+safeText(phone.id)+'">Lihat detail</button><button class="primary-button" type="button" data-feature-compare="'+safeText(phone.id)+'">Bandingkan</button></div></article>').join("");
+  }
+  function handleActions(event) {
+    const fav=event.target.closest("[data-feature-favorite]");
+    if(fav){toggleFavorite(fav.dataset.featureFavorite);if(selectedDetailPhone?.id===fav.dataset.featureFavorite)renderDetailActions();return;}
+    const detail=event.target.closest("[data-open-detail]");
+    if(detail){openDetail(detail.dataset.openDetail,true);return;}
+    const compare=event.target.closest("[data-feature-compare]");
+    if(compare)addToCompare(compare.dataset.featureCompare);
+  }
+  function initExtendedFeatures() {
+    if(window.__komparasiFeaturesReady||!window.__komparasiApp)return;
+    app=window.__komparasiApp;window.__komparasiFeaturesReady=true;buildFeatureViews();syncRoute();renderExplore();renderLibrary();
+  }
+  window.initExtendedFeatures=initExtendedFeatures;
+})();
