@@ -12,6 +12,11 @@ Website komparasi spesifikasi smartphone bergaya tabel berdampingan. Frontend me
 
 Jika endpoint TechAPI tidak tersedia, contoh lokal tetap dapat digunakan. Katalog TechAPI adalah subset kurasi, bukan database lengkap seluruh HP.
 
+## Sistem visual
+
+- Lapisan visual `fluid.css` menambahkan latar ambient gradient, panel glass, navigasi sticky, kartu dengan depth, state hover/focus, serta breakpoint responsif untuk desktop, tablet, dan ponsel.
+- Tidak memakai gambar eksternal, font eksternal, framework, atau library animasi. Animasi dikurangi otomatis ketika sistem memakai `prefers-reduced-motion`.
+
 ## Fitur
 
 - Pencarian katalog berbentuk dropdown: daftar hasil tidak tampil sampai pengguna mengetik minimal dua karakter.
