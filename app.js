@@ -223,7 +223,7 @@ async function loadRemoteCatalog() {
     );
     variantGroups[modelGroupKey] = variants;
 
-    const representative = variants[0];
+    const representative = variants.find(item => item.slug === item.baseModelSlug) || variants[0];
     const ramOptions = [...new Set(variants.map(item => Number(item.ramGb)).filter(value => Number.isFinite(value) && value > 0))].sort((a,b)=>a-b);
     const storageOptions = [...new Set(variants.flatMap(item => item.storageOptions.map(Number)).filter(value => Number.isFinite(value) && value > 0))].sort((a,b)=>a-b);
     const variantLabel = [
