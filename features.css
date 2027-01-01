@@ -129,3 +129,14 @@
 @media print{
   .price-detail,.benchmark-detail{break-inside:avoid;background:#fff!important;color:#111!important;border:1px solid #bbb!important}
 }
+
+.price-history{margin-top:16px;padding:13px;border:1px solid var(--fluid-border);border-radius:13px;background:color-mix(in srgb,var(--surface-2) 65%,transparent)}
+.price-history-heading,.price-history-range{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.price-history-heading strong{font-size:11px}
+.price-history-heading small,.price-history-range{font-size:9px;color:var(--muted)}
+.price-history svg{display:block;width:100%;height:auto;max-height:150px;margin-top:8px;overflow:visible}
+.price-history svg line{stroke:var(--line);stroke-width:1}
+.price-history svg polyline{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.price-history svg circle{fill:var(--accent);stroke:var(--surface);stroke-width:1.5}
+.price-history-range{margin-top:4px}
+.price-history-empty{padding:10px 12px;border:1px dashed var(--line);border-radius:11px}
