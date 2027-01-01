@@ -23,7 +23,7 @@ function extractItems(payload) {
 function cleanTokens(value) {
   return String(value || "").toLowerCase()
     .replace(/\b\d+\s*(gb|tb)\b/g, " ")
-    .replace(/\b(5g|4g|lte|dual sim|smartphone)\b/g, " ")
+    .replace(/\b(lte|dual sim|smartphone)\b/g, " ")
     .replace(/[^a-z0-9]+/g, " ")
     .trim().split(/\s+/).filter(token => token.length > 1);
 }
