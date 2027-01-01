@@ -61,9 +61,31 @@ jobs:
             if (item.currency !== "IDR" || !Number.isFinite(item.minPrice) || item.minPrice <= 0) {
               throw new Error("Invalid IDR price observation: " + item.phoneId);
             }
+            if (item.history !== undefined && !Array.isArray(item.history)) {
+              throw new Error("Price history must be an array: " + item.phoneId);
+            }
+            for (const point of item.history || []) {
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(point.date) || !Number.isFinite(point.minPrice) || point.minPrice <= 0) {
+                throw new Error("Invalid price history point: " + item.phoneId);
+              }
+            }
           }
           if (!Array.isArray(watchlist.items) || watchlist.items.length > 80) {
             throw new Error("Price watchlist must contain at most 80 entries.");
+          }
+          for (const item of watchlist.items) {
+            if (!item.phoneId || !item.brand || !item.model || !item.query ||
+                !Number.isFinite(item.variant?.ramGb) || !Number.isFinite(item.variant?.storageGb)) {
+              throw new Error("Each watched price must specify exact model and RAM/storage variant.");
+            }
+          }
+          for (const result of benchmarks.observations) {
+            for (const field of ["phoneId","benchmark","suiteVersion","unit","platform","observedAt","sourceUrl","provider","verificationStatus"]) {
+              if (result[field] === undefined || result[field] === null || result[field] === "") {
+                throw new Error("Benchmark observation missing " + field + ".");
+              }
+            }
+            if (!Number.isFinite(result.score)) throw new Error("Benchmark score must be numeric.");
           }
           if (!Array.isArray(catalog.fields) || !Array.isArray(catalog.rows)) {
             throw new Error("Catalog snapshot must contain fields[] and rows[].");

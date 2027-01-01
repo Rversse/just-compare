@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { normalizeSearchIndex } from "./providers/techapi.mjs";
 import { normalizePriceObservation, resolveField } from "./lib/normalizer.mjs";
+import { appendPriceHistory, offerMatchesVariant } from "./providers/dprice.mjs";
 
 const index = {
   fields: ["slug","name","brand","year","base_model_slug","ram_gb","storage_options_gb","soc","battery_mah","display.size_inch","msrp_usd"],
@@ -42,4 +43,67 @@ assert.throws(() => normalizePriceObservation({
   phoneId:"sample",currency:"USD",minPrice:100,observedAt:"2027-01-01",provider:"test"
 }), /IDR/);
 
-console.log("Data engine tests passed: TechAPI filter, source precedence, conflict retention, and IDR validation.");
+
+let historyRecord = { history: [] };
+for (let day = 1; day <= 53; day++) {
+  const observedAt = new Date(Date.UTC(2026, 0, day)).toISOString();
+  historyRecord.history = appendPriceHistory(
+    historyRecord,
+    { observedAt, minPrice: 1000000 + day, maxPrice: 1100000 + day, offerCount: 2 }
+  );
+}
+assert.equal(historyRecord.history.length, 52, "price history must be bounded to 52 daily points");
+const sameDay = appendPriceHistory(
+  { history: [{ date:"2026-12-31", observedAt:"2026-12-31T00:00:00.000Z", minPrice:12000000, maxPrice:13000000, offerCount:2 }] },
+  { observedAt:"2026-12-31T09:00:00.000Z", minPrice:11900000, maxPrice:12900000, offerCount:3 }
+);
+assert.equal(sameDay.length, 1, "same-day manual refresh replaces, not duplicates, the point");
+assert.equal(sameDay[0].minPrice, 11900000);
+
+assert.equal(
+  offerMatchesVariant(
+    { listing_condition:"new", ram_gb:12, storage_gb:256 },
+    { name:"Samsung Galaxy S25" },
+    { ramGb:12, storageGb:256 }
+  ),
+  true,
+  "exact structured RAM/storage variant should be accepted"
+);
+assert.equal(
+  offerMatchesVariant(
+    { listing_condition:"new", ram_gb:8, storage_gb:256 },
+    { name:"Samsung Galaxy S25" },
+    { ramGb:12, storageGb:256 }
+  ),
+  false,
+  "wrong RAM variant must be rejected"
+);
+assert.equal(
+  offerMatchesVariant(
+    { ram_gb:8, storage_gb:256, variant_label:"12GB / 256GB" },
+    { name:"Samsung Galaxy S25 12GB 256GB" },
+    { ramGb:12, storageGb:256 }
+  ),
+  false,
+  "conflicting structured variant metadata overrides a matching product title"
+);
+assert.equal(
+  offerMatchesVariant(
+    { listing_condition:"new", is_multi_variant:true },
+    { name:"Samsung Galaxy S25 12GB 256GB" },
+    { ramGb:12, storageGb:256 }
+  ),
+  false,
+  "multi-variant listings without explicit option-level data must be rejected"
+);
+assert.equal(
+  offerMatchesVariant(
+    { variant_label:"12GB / 256GB" },
+    { name:"Samsung Galaxy S25" },
+    { ramGb:12, storageGb:256 }
+  ),
+  true,
+  "explicit matching variant label can be accepted"
+);
+
+console.log("Data engine tests passed: TechAPI filters, source precedence, conflict retention, IDR validation, bounded price history, and exact RAM/storage offer matching.");

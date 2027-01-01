@@ -14,7 +14,9 @@ const FAMILIAR_BRANDS = new Set([
 const state = {
   data: null, selected: [], query: "", searchOpen: false, differencesOnly: false,
   detailPending: new Set(), catalogError: "",
-  providerRegistry: null, priceData: { status: "not-configured", observations: [] }
+  providerRegistry: null,
+  priceData: { status: "not-configured", observations: [] },
+  benchmarkData: { status: "not-configured", observations: [] }
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -59,6 +61,19 @@ async function loadPriceSnapshot() {
   } catch (error) {
     console.info("Snapshot harga Indonesia belum tersedia.", error);
     state.priceData = { status: "not-configured", observations: [] };
+  }
+}
+
+async function loadBenchmarkSnapshot() {
+  try {
+    const response = await fetch("./data/benchmarks.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    if (!Array.isArray(data.observations)) throw new Error("Format benchmark tidak valid.");
+    state.benchmarkData = data;
+  } catch (error) {
+    console.info("Snapshot benchmark mentah belum tersedia.", error);
+    state.benchmarkData = { status: "not-configured", observations: [] };
   }
 }
 
@@ -314,6 +329,22 @@ function getPriceObservation(phoneId) {
   return state.priceData?.observations?.find(item => item.phoneId === phoneId) || null;
 }
 
+const BENCHMARK_FIELD_MAP = {
+  antutu: ["antutu"],
+  geekbench_single: ["geekbench6-single", "geekbench6_single", "geekbench-single"],
+  geekbench_multi: ["geekbench6-multi", "geekbench6_multi", "geekbench-multi"],
+  "3dmark": ["3dmark", "3dmark-wild-life", "3dmark-wildlife"]
+};
+
+function getBenchmarkObservation(phoneId, itemId) {
+  const allowed = BENCHMARK_FIELD_MAP[itemId] || [];
+  if (!allowed.length) return null;
+  return (state.benchmarkData?.observations || [])
+    .filter(item => item.phoneId === phoneId && allowed.includes(String(item.benchmark).toLowerCase()))
+    .filter(item => Number.isFinite(item.score) && item.suiteVersion && item.platform && item.unit)
+    .sort((a,b) => Date.parse(b.observedAt || "") - Date.parse(a.observedAt || ""))[0] || null;
+}
+
 function formatIDR(value) {
   return new Intl.NumberFormat("id-ID", {
     style: "currency", currency: "IDR", maximumFractionDigits: 0
@@ -328,7 +359,21 @@ function getValue(phone, categoryId, itemId) {
         display: `Mulai ${formatIDR(observation.minPrice)}`,
         numeric: observation.minPrice,
         source: "dprice",
-        checkedAt: observation.observedAt || "-"
+        checkedAt: observation.observedAt || "-",
+        comparisonGroup: "IDR:new"
+      };
+    }
+  }
+  if (categoryId === "benchmark") {
+    const observation = getBenchmarkObservation(phone.id, itemId);
+    if (observation) {
+      return {
+        display: `${Number(observation.score).toLocaleString("id-ID")} ${observation.unit || ""} · ${observation.suiteVersion}`,
+        numeric: observation.score,
+        source: observation.provider || "benchmark",
+        checkedAt: observation.observedAt || "-",
+        sourceUrl: observation.sourceUrl || "",
+        comparisonGroup: [observation.benchmark, observation.suiteVersion, observation.platform, observation.unit].join(":")
       };
     }
   }
@@ -357,6 +402,8 @@ function findBestIndexes(values, better) {
   const metrics = values.map(getMetric);
   const available = metrics.map((number, index) => ({number, index})).filter(item => item.number !== null);
   if (available.length < 2) return [];
+  const groups = [...new Set(available.map(item => values[item.index]?.comparisonGroup).filter(Boolean))];
+  if (groups.length > 1) return [];
   const bestValue = better === "higher"
     ? Math.max(...available.map(item => item.number))
     : Math.min(...available.map(item => item.number));
@@ -441,9 +488,26 @@ function renderTable() {
       const values = phones.map(phone => getValue(phone, category.id, item.id));
       if (state.differencesOnly && !isDifferent(values)) return "";
       const best = findBestIndexes(values, item.better);
-      const cells = values.map((value, index) =>
-        `<td class="${best.includes(index) ? "best-cell" : ""}">${escapeHtml(displayValue(value))}</td>`
-      ).join("");
+      const cells = values.map((value, index) => {
+        const phone = phones[index];
+        const source = value?.source === "dprice"
+          ? { name: "DPrice", checkedAt: value.checkedAt || "-", sourceUrl: "https://dprice.id/" }
+          : value?.source
+            ? { name: value.source, checkedAt: value.checkedAt || "-", sourceUrl: value.sourceUrl || "" }
+            : phone.fieldSources?.[`${category.id}.${item.id}`];
+        const candidateUrl = source?.sourceUrl || source?.url || source?.sourceUrls?.[0] || source?.urls?.[0] || "";
+        let sourceLink = "";
+        try {
+          const parsed = new URL(candidateUrl);
+          if (["https:", "http:"].includes(parsed.protocol)) {
+            sourceLink = ` · <a href="${escapeHtml(parsed.href)}" target="_blank" rel="noopener noreferrer">sumber</a>`;
+          }
+        } catch { /* no public source URL */ }
+        const note = source
+          ? `<small class="cell-source-note">${escapeHtml(source.name || source.providerId || "Sumber")}${source.checkedAt && source.checkedAt !== "-" ? ` · ${escapeHtml(String(source.checkedAt).slice(0,10))}` : ""}${sourceLink}</small>`
+          : "";
+        return `<td class="${best.includes(index) ? "best-cell" : ""}"><span class="cell-value">${escapeHtml(displayValue(value))}</span>${note}</td>`;
+      }).join("");
       return `<tr><th scope="row" class="label-col">${escapeHtml(item.label)}</th>${cells}</tr>`;
     }).join("");
     if (rows) body += `<tr class="category-row"><th class="label-col" scope="colgroup">${escapeHtml(category.name)}</th><th colspan="${phones.length}"></th></tr>${rows}`;
@@ -560,7 +624,7 @@ async function init() {
   bindEvents();
   try {
     state.data = await loadPhoneData();
-    await Promise.all([loadProviderRegistry(), loadPriceSnapshot()]);
+    await Promise.all([loadProviderRegistry(), loadPriceSnapshot(), loadBenchmarkSnapshot()]);
     $("#catalogStatus").textContent = "Data contoh lokal siap. Memuat snapshot katalog…";
     // Render data lokal tanpa menyentuh query URL, karena URL mungkin berisi slug
     // dari katalog jarak jauh yang belum selesai dimuat.
@@ -579,7 +643,7 @@ async function init() {
 
     restoreFromUrl();
     render();
-    window.__komparasiApp = { state, render, addPhone, removePhone, selectedPhones, mapRemoteSpecs };
+    window.__komparasiApp = { state, render, addPhone, removePhone, selectedPhones, mapRemoteSpecs, getPriceObservation, getBenchmarkObservation, formatIDR };
     if (typeof window.initExtendedFeatures === "function") window.initExtendedFeatures();
   } catch (error) {
     console.error(error);
@@ -648,9 +712,9 @@ document.addEventListener("DOMContentLoaded", init);
     nav.innerHTML='<div class="main-nav-inner"><a class="nav-tab" href="?view=compare" data-feature-view="compare">Komparasi</a><a class="nav-tab" href="?view=explore" data-feature-view="explore">Jelajahi HP</a><a class="nav-tab" href="?view=recommendations" data-feature-view="recommendations">Rekomendasi</a><a class="nav-tab" href="?view=library" data-feature-view="library">Favorit & riwayat</a></div>';
     $(".topbar").insertAdjacentElement("afterend",nav);
     const explore=page("exploreView");
-    explore.innerHTML='<div class="feature-heading"><div><p class="eyebrow">KATALOG SMARTPHONE</p><h1>Jelajahi HP</h1><p class="feature-muted">Saring model berdasarkan merek, tahun rilis, RAM, dan chipset.</p></div><span id="exploreCount" class="count-pill">Memuat katalog…</span></div><section class="panel filter-panel"><div class="filter-grid"><label>Nama model<input id="exploreQuery" type="search" placeholder="Cari nama HP…"></label><label>Merek<select id="filterBrand"><option value="">Semua merek</option></select></label><label>Tahun rilis<select id="filterYear"><option value="">Semua tahun</option></select></label><label>RAM minimal<select id="filterRam"><option value="">Semua RAM</option><option value="4">4 GB</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="12">12 GB</option><option value="16">16 GB</option></select></label><label>Chipset mengandung<input id="filterChipset" type="search" placeholder="Contoh: Snapdragon"></label><label>Harga Indonesia<input type="text" value="Belum tersedia" disabled aria-label="Filter harga Indonesia belum tersedia"></label></div><p class="field-note">Filter harga belum aktif karena katalog tidak menyediakan harga pasar Indonesia terstruktur. MSRP global USD tidak dikonversi menjadi harga Rupiah.</p><button id="resetFilters" class="secondary-button" type="button">Reset filter</button></section><div id="exploreResults" class="device-grid" aria-live="polite"></div><div class="load-more-wrap"><button id="loadMoreExplore" class="secondary-button" type="button">Muat lebih banyak</button></div>';
+    explore.innerHTML='<div class="feature-heading"><div><p class="eyebrow">KATALOG SMARTPHONE</p><h1>Jelajahi HP</h1><p class="feature-muted">Saring model berdasarkan merek, tahun rilis, RAM, dan chipset.</p></div><span id="exploreCount" class="count-pill">Memuat katalog…</span></div><section class="panel filter-panel"><div class="filter-grid"><label>Nama model<input id="exploreQuery" type="search" placeholder="Cari nama HP…"></label><label>Merek<select id="filterBrand"><option value="">Semua merek</option></select></label><label>Tahun rilis<select id="filterYear"><option value="">Semua tahun</option></select></label><label>RAM minimal<select id="filterRam"><option value="">Semua RAM</option><option value="4">4 GB</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="12">12 GB</option><option value="16">16 GB</option></select></label><label>Chipset mengandung<input id="filterChipset" type="search" placeholder="Contoh: Snapdragon"></label><label>Harga minimum (Rp)<input id="filterPriceMin" type="number" min="0" step="10000" placeholder="Tidak dibatasi" disabled></label><label>Harga maksimum (Rp)<input id="filterPriceMax" type="number" min="0" step="10000" placeholder="Tidak dibatasi" disabled></label></div><p id="priceFilterStatus" class="field-note">Filter harga aktif setelah snapshot DPrice tersedia. Harga global USD tidak dikonversi menjadi Rupiah.</p><button id="resetFilters" class="secondary-button" type="button">Reset filter</button></section><div id="exploreResults" class="device-grid" aria-live="polite"></div><div class="load-more-wrap"><button id="loadMoreExplore" class="secondary-button" type="button">Muat lebih banyak</button></div>';
     const recommendations=page("recommendationsView");
-    recommendations.innerHTML='<div class="feature-heading"><div><p class="eyebrow">PILIH BERDASARKAN KEBUTUHAN</p><h1>Rekomendasi HP</h1><p class="feature-muted">Urutan berdasarkan skor kategori yang diterbitkan penyedia data.</p></div></div><section class="panel recommendation-panel"><label class="recommend-select">Kebutuhan<select id="recommendCategory"><option value="overall">Keseimbangan keseluruhan</option><option value="performance">Gaming & performa</option><option value="camera">Fotografi</option><option value="battery">Baterai</option><option value="display">Layar</option></select></label><p class="field-note">Skor 0–100 TechAPI merupakan skor turunan spesifikasi, bukan hasil pengujian independen KomparasiHP. Skor performa bukan FPS game. Skor kosong tidak diestimasi.</p></section><p id="recommendationStatus" class="field-note" role="status">Pilih kategori untuk memuat kandidat.</p><div id="recommendationResults" class="device-grid"></div>';
+    recommendations.innerHTML='<div class="feature-heading"><div><p class="eyebrow">PILIH BERDASARKAN KEBUTUHAN</p><h1>Rekomendasi HP</h1><p class="feature-muted">Urutan berdasarkan skor kategori yang diterbitkan penyedia data.</p></div></div><section class="panel recommendation-panel"><label class="recommend-select">Kebutuhan<select id="recommendCategory"><option value="overall">Keseimbangan keseluruhan</option><option value="performance">Gaming & performa</option><option value="camera">Fotografi</option><option value="battery">Baterai</option><option value="display">Layar</option></select></label><p class="field-note">Skor 0–100 TechAPI merupakan skor turunan spesifikasi, bukan hasil pengujian independen KomparasiHP. Skor performa bukan FPS game. Skor kosong tidak diestimasi.</p><label class="recommend-select budget-filter">Batas harga maksimum (Rp)<input id="recommendBudget" type="number" min="0" step="10000" placeholder="Tidak dibatasi" disabled></label><p id="recommendPriceStatus" class="field-note">Filter anggaran akan aktif jika data harga Indonesia tersedia.</p></section><p id="recommendationStatus" class="field-note" role="status">Pilih kategori untuk memuat kandidat.</p><div id="recommendationResults" class="device-grid"></div>';
     const library=page("libraryView");
     library.innerHTML='<div class="feature-heading"><div><p class="eyebrow">TERSIMPAN DI BROWSER INI</p><h1>Favorit & riwayat</h1><p class="feature-muted">Data disimpan secara lokal dan tidak tersinkron ke perangkat lain.</p></div></div><section class="library-section"><div class="section-heading"><h2>HP favorit</h2><span id="favoriteCount" class="count-pill">0 perangkat</span></div><div id="favoriteResults" class="device-grid"></div></section><section class="library-section"><div class="section-heading"><h2>Terakhir dilihat</h2><button id="clearHistory" class="text-button" type="button">Hapus riwayat</button></div><div id="historyResults" class="device-grid"></div></section>';
     const detail=page("detailView"); detail.classList.add("detail-view");
@@ -672,6 +736,8 @@ document.addEventListener("DOMContentLoaded", init);
     $("#exploreQuery").addEventListener("input",()=>{explorePage=1;renderExplore();});
     ["filterBrand","filterYear","filterRam"].forEach(id=>$("#"+id).addEventListener("change",()=>{explorePage=1;renderExplore();}));
     $("#filterChipset").addEventListener("input",()=>{explorePage=1;renderExplore();});
+    ["filterPriceMin","filterPriceMax"].forEach(id=>$("#"+id).addEventListener("input",()=>{explorePage=1;renderExplore();}));
+    $("#recommendBudget").addEventListener("input",renderRecommendations);
     $("#resetFilters").addEventListener("click",resetFilters);
     $("#loadMoreExplore").addEventListener("click",()=>{explorePage++;renderExplore();});
     $("#recommendCategory").addEventListener("change",renderRecommendations);
@@ -711,20 +777,45 @@ document.addEventListener("DOMContentLoaded", init);
     const years=[...new Set(phones.map(p=>p.releaseYear).filter(Number.isInteger))].sort((a,b)=>b-a);
     $("#filterBrand").innerHTML='<option value="">Semua merek</option>'+brands.map(b=>'<option value="'+safeText(b.toLowerCase())+'">'+safeText(b)+"</option>").join("");
     $("#filterYear").innerHTML='<option value="">Semua tahun</option>'+years.map(y=>'<option value="'+y+'">'+y+"</option>").join("");
+    const priceCount = (app.state.priceData?.observations || []).length;
+    const priceEnabled = priceCount > 0;
+    ["filterPriceMin","filterPriceMax","recommendBudget"].forEach(id=>$("#"+id).disabled=!priceEnabled);
+    $("#priceFilterStatus").textContent = priceEnabled
+      ? priceCount.toLocaleString("id-ID") + " model/varian memiliki observasi harga IDR. Harga diamati, bukan jaminan harga checkout."
+      : "Harga Indonesia belum tersedia. Tambahkan DPRICE_API_KEY dan isi watchlist model terverifikasi untuk mengaktifkan filter.";
+    $("#recommendPriceStatus").textContent = priceEnabled
+      ? "Batas anggaran menyaring rekomendasi yang memiliki observasi harga IDR."
+      : "Filter anggaran belum aktif karena belum ada observasi harga IDR.";
   }
   function resetFilters() {
     ["exploreQuery","filterChipset"].forEach(id=>$("#"+id).value="");
-    ["filterBrand","filterYear","filterRam"].forEach(id=>$("#"+id).value="");explorePage=1;renderExplore();
+    ["filterBrand","filterYear","filterRam"].forEach(id=>$("#"+id).value="");
+    ["filterPriceMin","filterPriceMax"].forEach(id=>$("#"+id).value="");
+    explorePage=1;renderExplore();
   }
   function card(phone) {
     const fav=isFavorite(phone.id);
     const summary=[typeof phone.ramGb==="number"?phone.ramGb+" GB RAM":"",typeof phone.batteryMah==="number"?phone.batteryMah.toLocaleString("id-ID")+" mAh":"",typeof phone.displaySize==="number"?String(phone.displaySize).replace(".",",")+" inci":""].filter(Boolean).join(" · ");
-    return '<article class="device-card"><div class="device-card-top"><span class="device-brand">'+safeText(phone.brand||"Merek tidak diketahui")+'</span><button class="favorite-toggle '+(fav?"is-favorite":"")+'" type="button" data-feature-favorite="'+safeText(phone.id)+'">'+(fav?"★":"☆")+'</button></div><h3>'+safeText(phone.name)+'</h3><p class="device-subtitle">'+safeText([phone.brand,phone.releaseYear||"",phone.variantLabel||""].filter(Boolean).join(" · "))+'</p><p class="device-spec-preview">'+safeText(summary||"Spesifikasi ringkas belum tersedia")+'</p><div class="device-card-actions"><button class="secondary-button" type="button" data-open-detail="'+safeText(phone.id)+'">Lihat detail</button><button class="primary-button" type="button" data-feature-compare="'+safeText(phone.id)+'">Bandingkan</button></div></article>';
+    const price=app.getPriceObservation(phone.id);
+    const priceHtml=price?'<p class="device-price">Mulai '+safeText(app.formatIDR(price.minPrice))+' <small>· diamati '+safeText(String(price.observedAt||"").slice(0,10)||"-")+'</small></p>':'<p class="device-price unavailable">Harga Indonesia belum tersedia</p>';
+    return '<article class="device-card"><div class="device-card-top"><span class="device-brand">'+safeText(phone.brand||"Merek tidak diketahui")+'</span><button class="favorite-toggle '+(fav?"is-favorite":"")+'" type="button" data-feature-favorite="'+safeText(phone.id)+'">'+(fav?"★":"☆")+'</button></div><h3>'+safeText(phone.name)+'</h3><p class="device-subtitle">'+safeText([phone.brand,phone.releaseYear||"",phone.variantLabel||""].filter(Boolean).join(" · "))+'</p><p class="device-spec-preview">'+safeText(summary||"Spesifikasi ringkas belum tersedia")+'</p>'+priceHtml+'<div class="device-card-actions"><button class="secondary-button" type="button" data-open-detail="'+safeText(phone.id)+'">Lihat detail</button><button class="primary-button" type="button" data-feature-compare="'+safeText(phone.id)+'">Bandingkan</button></div></article>';
   }
   function renderExplore() {
     if(!app?.state?.data)return;
     const query=$("#exploreQuery").value.trim().toLowerCase(),brand=$("#filterBrand").value,year=Number($("#filterYear").value)||null,ram=Number($("#filterRam").value)||null,chip=$("#filterChipset").value.trim().toLowerCase();
-    const matches=app.state.data.phones.filter(p=>p.provider==="techapi"&&(!query||(p.name+" "+p.brand).toLowerCase().includes(query))&&(!brand||String(p.brand).toLowerCase()===brand)&&(!year||p.releaseYear===year)&&(!ram||(typeof p.ramGb==="number"&&p.ramGb>=ram))&&(!chip||String(p.socSlug||"").toLowerCase().includes(chip))).sort((a,b)=>(b.releaseYear||0)-(a.releaseYear||0)||a.name.localeCompare(b.name,"id"));
+    const priceMin=Number($("#filterPriceMin").value)||null,priceMax=Number($("#filterPriceMax").value)||null;
+    const matches=app.state.data.phones.filter(p=>{
+      if(p.provider!=="techapi")return false;
+      if(query&&!(p.name+" "+p.brand).toLowerCase().includes(query))return false;
+      if(brand&&String(p.brand).toLowerCase()!==brand)return false;
+      if(year&&p.releaseYear!==year)return false;
+      if(ram&&(typeof p.ramGb!=="number"||p.ramGb<ram))return false;
+      if(chip&&!String(p.socSlug||"").toLowerCase().includes(chip))return false;
+      const price=app.getPriceObservation(p.id);
+      if(priceMin&&(!price||price.minPrice<priceMin))return false;
+      if(priceMax&&(!price||price.minPrice>priceMax))return false;
+      return true;
+    }).sort((a,b)=>(b.releaseYear||0)-(a.releaseYear||0)||a.name.localeCompare(b.name,"id"));
     const visible=matches.slice(0,explorePage*PAGE_SIZE);
     $("#exploreCount").textContent=matches.length.toLocaleString("id-ID")+" model";
     $("#exploreResults").innerHTML=visible.length?visible.map(card).join(""):'<div class="empty-state grid-empty"><strong>Tidak ada model yang cocok</strong><p>Ubah atau kurangi filter pencarian.</p></div>';
@@ -751,7 +842,43 @@ document.addEventListener("DOMContentLoaded", init);
   }
   function detailScores(detail) {
     const score=detail.score||{},items=[["Keseluruhan","overall"],["Performa","performance"],["Kamera","camera"],["Baterai","battery"],["Layar","display"]].filter(([,key])=>typeof score[key]==="number");
-    return items.length?'<div class="score-grid">'+items.map(([label,key])=>'<div class="score-card"><span>'+label+'</span><strong>'+score[key].toFixed(1)+'</strong><small>/ 100 · skor TechAPI</small></div>').join("")+"</div>":"";
+    return items.length?'<div class="score-grid">'+items.map(([label,key])=>'<div class="score-card"><span>'+label+'</span><strong>'+score[key].toFixed(1)+'</strong><small>/ 100 · skor kategori TechAPI</small></div>').join("")+"</div>":"";
+  }
+  function priceDetailMarkup(phoneId) {
+    const price=app.getPriceObservation(phoneId);
+    if(!price)return '<section class="price-detail panel"><div><strong>Harga Indonesia belum tersedia</strong><p class="field-note">Belum ada snapshot DPrice untuk model/varian ini. Harga global tidak dikonversi menjadi Rupiah.</p></div></section>';
+    const offers=(price.offers||[]).slice(0,8).map(offer=>{
+      let url="";
+      try{const parsed=new URL(offer.outUrl||"");if(parsed.hostname==="dprice.id"&&parsed.pathname.startsWith("/out/"))url=parsed.href;}catch{}
+      return '<div class="price-offer"><div><strong>'+safeText(offer.storeName||"-")+'</strong><small>'+safeText(offer.platform||"-")+'</small></div><b>'+safeText(app.formatIDR(offer.price))+'</b>'+(url?'<a href="'+safeText(url)+'" target="_blank" rel="noopener noreferrer">Lihat penawaran</a>':'')+'</div>';
+    }).join("");
+    const history=(Array.isArray(price.history)?price.history:[]).filter(point=>Number.isFinite(point.minPrice)&&point.minPrice>0).slice(-52);
+    let chart="";
+    if(history.length>=2){
+      const values=history.map(point=>point.minPrice);
+      const min=Math.min(...values),max=Math.max(...values),range=max-min||1;
+      const coords=history.map((point,index)=>{
+        const x=12+(index/(history.length-1))*376;
+        const y=104-((point.minPrice-min)/range)*76;
+        return {x:Number(x.toFixed(1)),y:Number(y.toFixed(1))};
+      });
+      const points=coords.map(point=>point.x+","+point.y).join(" ");
+      const dots=coords.map(point=>'<circle cx="'+point.x+'" cy="'+point.y+'" r="3" />').join("");
+      chart='<div class="price-history"><div class="price-history-heading"><strong>Riwayat snapshot KomparasiHP</strong><small>'+history.length+' titik · maksimal 52 minggu</small></div><svg viewBox="0 0 400 120" role="img" aria-label="Grafik riwayat harga terendah dari snapshot mingguan KomparasiHP"><line x1="12" y1="104" x2="388" y2="104" /><polyline points="'+points+'" />'+dots+'</svg><div class="price-history-range"><span>Terendah '+safeText(app.formatIDR(min))+'</span><span>Tertinggi '+safeText(app.formatIDR(max))+'</span></div></div>';
+    }else{
+      chart='<p class="field-note price-history-empty">Riwayat harga akan terbentuk setelah beberapa siklus pembaruan mingguan. Saat ini baru ada '+history.length+' titik.</p>';
+    }
+    return '<section class="price-detail panel"><div class="price-detail-heading"><div><p class="eyebrow">HARGA INDONESIA · DPPRICE</p><h2>Mulai '+safeText(app.formatIDR(price.minPrice))+'</h2><p class="field-note">Rentang '+safeText(app.formatIDR(price.minPrice))+' – '+safeText(app.formatIDR(price.maxPrice))+' · '+Number(price.offerCount||0)+' penawaran</p></div><span class="price-observed">Diamati '+safeText(String(price.observedAt||"").slice(0,10)||"-")+'</span></div>'+chart+'<div class="price-offers-list">'+offers+'</div><p class="field-note">Harga listing dapat berubah dan belum termasuk ongkir/voucher. Riwayat di atas berasal dari snapshot mingguan KomparasiHP, bukan seluruh histori listing DPrice. Periksa harga akhir di marketplace. DPrice dapat memperoleh komisi dari sebagian tautan keluar.</p></section>';
+  }
+  function benchmarkDetailMarkup(phoneId) {
+    const observations=(app.state.benchmarkData?.observations||[]).filter(item=>item.phoneId===phoneId&&Number.isFinite(item.score)&&item.suiteVersion&&item.platform&&item.sourceUrl);
+    if(!observations.length)return '<section class="benchmark-detail panel"><h2>Benchmark mentah</h2><p class="field-note">Belum ada hasil benchmark mentah yang terhubung ke perangkat ini. Skor kategori TechAPI di atas bukan skor AnTuTu, Geekbench, atau 3DMark.</p></section>';
+    return '<section class="benchmark-detail panel"><h2>Benchmark mentah</h2><div class="benchmark-observations">'+observations.map(item=>'<article><strong>'+safeText(item.benchmark)+' · '+safeText(item.suiteVersion)+'</strong><b>'+Number(item.score).toLocaleString("id-ID")+' '+safeText(item.unit||"")+'</b><small>'+safeText(item.platform)+' · '+safeText(String(item.observedAt||"").slice(0,10)||"-")+'</small><a href="'+safeText(item.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Sumber hasil</a></article>').join("")+'</div></section>';
+  }
+  function fieldSourceMarkup(source) {
+    if(!source)return "";
+    const urls=(source.sourceUrls||[]).map(value=>{try{const url=new URL(value);return ["https:","http:"].includes(url.protocol)?url.href:"";}catch{return "";}}).filter(Boolean);
+    return '<small class="detail-field-source">'+safeText(source.providerId||"Sumber")+' · '+safeText(source.verificationStatus||"unverified")+' · '+safeText(source.checkedAt||"-")+(urls.length?' · <a href="'+safeText(urls[0])+'" target="_blank" rel="noopener noreferrer">rujukan</a>':"")+'</small>';
   }
   function renderDetailActions() {
     if(!selectedDetailPhone)return;const fav=isFavorite(selectedDetailPhone.id);
@@ -765,9 +892,15 @@ document.addEventListener("DOMContentLoaded", init);
     const base=detail.base_model_slug||phone.baseModelSlug||phone.id,variants=(window.__phoneVariantGroups||{})[base]||[],unique=[...new Map(variants.map(v=>[v.slug,v])).values()];
     const variantHtml=unique.length>1?'<label class="variant-select">Varian RAM / storage<select id="featureVariant">'+unique.map(v=>{const info=[typeof v.ramGb==="number"?v.ramGb+" GB RAM":"",Array.isArray(v.storageOptions)&&v.storageOptions.length?v.storageOptions.map(n=>n+" GB").join("/"):""].filter(Boolean).join(" · ");return '<option value="'+safeText(v.slug)+'" '+(v.slug===slug?"selected":"")+'>'+safeText([v.name,info].filter(Boolean).join(" — "))+"</option>";}).join("")+"</select></label>":'<p class="field-note">Pilihan varian terpisah belum tersedia dari sumber untuk model ini.</p>';
     const mapped={...phone,specs:{}};app.mapRemoteSpecs(detail,mapped);
-    const sections=app.state.data.categories.map(c=>'<section class="detail-spec-section"><h3>'+safeText(c.name)+'</h3><div class="detail-table-wrap"><table class="detail-spec-table"><tbody>'+c.items.map(i=>'<tr><th>'+safeText(i.label)+'</th><td>'+safeText(mapped.specs?.[c.id]?.[i.id]?.display??"-")+"</td></tr>").join("")+"</tbody></table></div></section>").join("");
+    const sections=app.state.data.categories.map(c=>'<section class="detail-spec-section"><h3>'+safeText(c.name)+'</h3><div class="detail-table-wrap"><table class="detail-spec-table"><tbody>'+c.items.map(i=>{
+      const isPrice=c.id==="umum"&&i.id==="price";
+      const price=isPrice?app.getPriceObservation(phone.id):null;
+      const display=price?"Mulai "+app.formatIDR(price.minPrice):(mapped.specs?.[c.id]?.[i.id]?.display??"-");
+      const source=price?{providerId:"dprice",verificationStatus:"unverified",checkedAt:price.observedAt,sourceUrls:["https://dprice.id"]}:mapped.fieldSources?.[c.id+"."+i.id];
+      return '<tr><th>'+safeText(i.label)+'</th><td>'+safeText(display)+fieldSourceMarkup(source)+'</td></tr>';
+    }).join("")+"</tbody></table></div></section>").join("");
     const usd=typeof detail.msrp_usd==="number"?"US$ "+detail.msrp_usd.toLocaleString("en-US")+" · MSRP global, bukan harga Indonesia":"Harga Indonesia: -";
-    $("#detailContent").innerHTML='<div class="detail-hero panel">'+imageHtml+'<div class="detail-hero-copy"><p class="eyebrow">'+safeText(detail.brand?.name||phone.brand)+'</p><h1>'+safeText(detail.name||phone.name)+'</h1><p class="detail-summary">'+safeText([detail.os,detail.os_version].filter(Boolean).join(" ")||"Spesifikasi perangkat")+'</p><p class="detail-price-note">'+safeText(usd)+'</p>'+detailSource(detail)+variantHtml+'<div id="detailActions" class="detail-actions"></div></div></div>'+detailScores(detail)+'<div class="detail-spec-grid">'+sections+'</div><p class="field-note detail-disclaimer">Tanda “-” berarti sumber tidak menyediakan informasi tersebut. Harga Indonesia dan status distribusi resmi tidak disimpulkan dari data global.</p>';
+    $("#detailContent").innerHTML='<div class="detail-hero panel">'+imageHtml+'<div class="detail-hero-copy"><p class="eyebrow">'+safeText(detail.brand?.name||phone.brand)+'</p><h1>'+safeText(detail.name||phone.name)+'</h1><p class="detail-summary">'+safeText([detail.os,detail.os_version].filter(Boolean).join(" ")||"Spesifikasi perangkat")+'</p><p class="detail-price-note">'+safeText(usd)+'</p>'+detailSource(detail)+variantHtml+'<div id="detailActions" class="detail-actions"></div></div></div>'+priceDetailMarkup(phone.id)+detailScores(detail)+benchmarkDetailMarkup(phone.id)+'<div class="detail-spec-grid">'+sections+'</div><p class="field-note detail-disclaimer">Tanda “-” berarti sumber tidak menyediakan informasi tersebut. Harga Indonesia dan status distribusi resmi tidak disimpulkan dari data global.</p>';
     renderDetailActions();const select=$("#featureVariant");if(select)select.addEventListener("change",e=>openDetail(e.target.value,true));
   }
   function renderLocalDetail(phone) {
@@ -802,7 +935,24 @@ document.addEventListener("DOMContentLoaded", init);
   }
   function copyDetail() {
     if(!selectedDetailPhone)return;const lines=[selectedDetailPhone.name,"Merek: "+selectedDetailPhone.brand,"Harga Indonesia: -"];
-    if(selectedDetail){const mapped={...selectedDetailPhone,specs:{}};app.mapRemoteSpecs(selectedDetail,mapped);app.state.data.categories.forEach(c=>{lines.push("","["+c.name+"]");c.items.forEach(i=>lines.push(i.label+": "+(mapped.specs?.[c.id]?.[i.id]?.display||"-")));});lines.push("","Sumber: "+((selectedDetail.source_urls||[]).join(", ")||"-"));}
+    if(selectedDetail){
+      const mapped={...selectedDetailPhone,specs:{}};
+      app.mapRemoteSpecs(selectedDetail,mapped);
+      app.state.data.categories.forEach(c=>{
+        lines.push("","["+c.name+"]");
+        c.items.forEach(i=>{
+          const price=(c.id==="umum"&&i.id==="price")?app.getPriceObservation(selectedDetailPhone.id):null;
+          const value=price?"Mulai "+app.formatIDR(price.minPrice):(mapped.specs?.[c.id]?.[i.id]?.display||"-");
+          lines.push(i.label+": "+value);
+        });
+      });
+      const rawBenchmarks=(app.state.benchmarkData?.observations||[]).filter(item=>item.phoneId===selectedDetailPhone.id);
+      if(rawBenchmarks.length){
+        lines.push("","[Benchmark mentah]");
+        rawBenchmarks.forEach(item=>lines.push(item.benchmark+" "+item.suiteVersion+": "+item.score+" "+item.unit+" · "+item.platform+" · "+item.observedAt));
+      }
+      lines.push("","Sumber: "+((selectedDetail.source_urls||[]).join(", ")||"-"));
+    }
     else app.state.data.categories.forEach(c=>{lines.push("","["+c.name+"]");c.items.forEach(i=>lines.push(i.label+": "+(selectedDetailPhone.specs?.[c.id]?.[i.id]?.display||"-")));});
     copyText(lines.join("\n"),"Spesifikasi HP disalin.");
   }
@@ -824,10 +974,19 @@ document.addEventListener("DOMContentLoaded", init);
     if(!recommendationLoaded){$("#recommendationStatus").textContent=recommendationLoading?"Memuat skor rekomendasi…":"Menyiapkan kandidat rekomendasi…";loadRecommendationScores();return;}
     const labels={overall:["overall","Skor keseluruhan"],performance:["performance","Skor performa"],camera:["camera","Skor kamera"],battery:["battery","Skor baterai"],display:["display","Skor layar"]};
     const pair=labels[$("#recommendCategory").value]||labels.overall;
-    const ranked=recommendationPool().map(phone=>({phone,score:typeof phone.score?.[pair[0]]==="number"?phone.score[pair[0]]:null})).filter(x=>x.score!==null).sort((a,b)=>b.score-a.score).slice(0,12);
-    if(!ranked.length){$("#recommendationStatus").textContent="Belum ada "+pair[1].toLowerCase()+" yang tersedia pada kandidat terbatas ini. Skor kosong tidak diestimasi.";$("#recommendationResults").innerHTML="";return;}
+    const budget=Number($("#recommendBudget").value)||null;
+    const ranked=recommendationPool().map(phone=>({phone,score:typeof phone.score?.[pair[0]]==="number"?phone.score[pair[0]]:null,price:app.getPriceObservation(phone.id)}))
+      .filter(x=>x.score!==null&&(!budget||(x.price&&x.price.minPrice<=budget)))
+      .sort((a,b)=>b.score-a.score).slice(0,12);
+    if(!ranked.length){
+      $("#recommendationStatus").textContent=budget
+        ? "Tidak ada kandidat yang sekaligus memiliki "+pair[1].toLowerCase()+" dan observasi harga IDR di bawah "+app.formatIDR(budget)+". Harga tanpa sumber tidak dimasukkan."
+        : "Belum ada "+pair[1].toLowerCase()+" yang tersedia pada kandidat terbatas ini. Skor kosong tidak diestimasi.";
+      $("#recommendationResults").innerHTML="";
+      return;
+    }
     $("#recommendationStatus").textContent="Menampilkan "+ranked.length+" kandidat dengan "+pair[1].toLowerCase()+" terpublikasi. Ini bukan peringkat seluruh katalog.";
-    $("#recommendationResults").innerHTML=ranked.map(({phone,score})=>'<article class="device-card recommendation-card"><div class="device-card-top"><span class="device-brand">'+safeText(phone.brand)+'</span><span class="score-badge">'+score.toFixed(1)+' / 100</span></div><h3>'+safeText(phone.name)+'</h3><p class="device-subtitle">'+(phone.releaseYear||"-")+" · "+safeText(phone.variantLabel||"Varian tidak dicantumkan")+'</p><p class="device-spec-preview">'+pair[1]+' dari TechAPI</p><div class="device-card-actions"><button class="secondary-button" type="button" data-open-detail="'+safeText(phone.id)+'">Lihat detail</button><button class="primary-button" type="button" data-feature-compare="'+safeText(phone.id)+'">Bandingkan</button></div></article>').join("");
+    $("#recommendationResults").innerHTML=ranked.map(({phone,score,price})=>'<article class="device-card recommendation-card"><div class="device-card-top"><span class="device-brand">'+safeText(phone.brand)+'</span><span class="score-badge">'+score.toFixed(1)+' / 100</span></div><h3>'+safeText(phone.name)+'</h3><p class="device-subtitle">'+(phone.releaseYear||"-")+" · "+safeText(phone.variantLabel||"Varian tidak dicantumkan")+'</p><p class="device-spec-preview">'+pair[1]+' dari TechAPI</p>'+(price?'<p class="device-price">Mulai '+safeText(app.formatIDR(price.minPrice))+'</p>':'')+'<div class="device-card-actions"><button class="secondary-button" type="button" data-open-detail="'+safeText(phone.id)+'">Lihat detail</button><button class="primary-button" type="button" data-feature-compare="'+safeText(phone.id)+'">Bandingkan</button></div></article>').join("");
   }
   function handleActions(event) {
     const fav=event.target.closest("[data-feature-favorite]");

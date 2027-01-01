@@ -1,6 +1,17 @@
 {
   "schemaVersion": 1,
-  "note": "Daftar harus memakai slug TechAPI yang valid dan query model/varian yang jelas. Jangan menambahkan model contoh yang belum diverifikasi.",
+  "note": "Daftar harus memakai slug TechAPI yang valid dan query model/varian yang jelas. Setiap item wajib berisi phoneId, brand, model, query, dan variant: {ramGb, storageGb, label}. Adapter hanya menerima penawaran dengan bukti varian RAM/storage yang tepat; listing multi-varian yang ambigu akan ditolak.",
   "maxItems": 80,
-  "items": []
+  "items": [],
+  "itemSchema": {
+    "phoneId": "TechAPI slug untuk perangkat/varian yang akan ditampilkan",
+    "brand": "Nama brand",
+    "model": "Nama model yang bisa dikenali",
+    "query": "Query produk termasuk model dan kapasitas yang dicari",
+    "variant": {
+      "ramGb": "number",
+      "storageGb": "number",
+      "label": "string"
+    }
+  }
 }
