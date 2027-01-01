@@ -125,7 +125,7 @@ function prettifyBrand(slug) {
 
 function normalizeCatalogModelName(name, brandSlug) {
   let value = String(name || "").trim();
-  value = value.split("/")[0].replace(/\\s*\\((?:Huawei|Judy|Changxiang|China|Global|India|Europe|USA)[^)]*\\)/gi, " ");
+  value = value.split("/")[0].replace(/\s*\((?:Huawei|Judy|Changxiang|China|Global|India|Europe|USA)[^)]*\)/gi, " ");
   value = value
     .replace(/\b\d{2,4}\s*(?:gb|tb)\b/gi, " ")
     .replace(/\b(?:dual\s*sim|td-lte|lte|cn|global|india|europe|usa)\b/gi, " ")
