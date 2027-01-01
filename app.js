@@ -2,7 +2,7 @@
    Untuk migrasi API, ganti loadPhoneData() agar mengambil endpoint backend.
    Jangan pernah menaruh API key/vendor secret di file JavaScript browser. */
 const DATA_URL = "./phones.json";
-const TECH_API_BASE = "https://gettechapi.github.io/TechAPI/v1";
+let TECH_API_BASE = "https://gettechapi.github.io/TechAPI/v1";
 const MAX_RESULTS = 12;
 const MIN_QUERY_LENGTH = 2;
 const MIN_CATALOG_YEAR = 2018;
@@ -13,7 +13,8 @@ const FAMILIAR_BRANDS = new Set([
 ]);
 const state = {
   data: null, selected: [], query: "", searchOpen: false, differencesOnly: false,
-  detailPending: new Set(), catalogError: ""
+  detailPending: new Set(), catalogError: "",
+  providerRegistry: null, priceData: { status: "not-configured", observations: [] }
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -31,6 +32,36 @@ async function loadPhoneData() {
   return data;
 }
 
+async function loadProviderRegistry() {
+  try {
+    const response = await fetch("./data/providers.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const registry = await response.json();
+    state.providerRegistry = registry;
+    const configuredBase = registry.providers?.techapi?.apiBase;
+    if (typeof configuredBase === "string" && configuredBase.startsWith("https://")) {
+      TECH_API_BASE = configuredBase.replace(/\/$/, "");
+    }
+  } catch (error) {
+    console.warn("Provider registry tidak dapat dimuat; memakai konfigurasi TechAPI bawaan.", error);
+  }
+}
+
+async function loadPriceSnapshot() {
+  try {
+    const response = await fetch("./data/prices.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    if (data.currency !== "IDR" || !Array.isArray(data.observations)) {
+      throw new Error("Format snapshot harga tidak valid.");
+    }
+    state.priceData = data;
+  } catch (error) {
+    console.info("Snapshot harga Indonesia belum tersedia.", error);
+    state.priceData = { status: "not-configured", observations: [] };
+  }
+}
+
 function prettifyBrand(slug) {
   const names = { apple:"Apple", samsung:"Samsung", xiaomi:"Xiaomi", poco:"POCO",
     redmi:"Redmi", oppo:"OPPO", vivo:"vivo", realme:"realme", oneplus:"OnePlus",
@@ -41,9 +72,29 @@ function prettifyBrand(slug) {
 }
 
 async function loadRemoteCatalog() {
-  const response = await fetch(`${TECH_API_BASE}/smartphones/search.json`, { cache: "default" });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const index = await response.json();
+  let index = null;
+  let catalogSource = "snapshot-lokal";
+  let snapshotMeta = null;
+
+  try {
+    const localResponse = await fetch("./data/catalog-index.json", { cache: "no-cache" });
+    if (localResponse.ok) {
+      const localIndex = await localResponse.json();
+      if (Array.isArray(localIndex.fields) && Array.isArray(localIndex.rows) && localIndex.rows.length) {
+        index = localIndex;
+        snapshotMeta = localIndex;
+      }
+    }
+  } catch (error) {
+    console.info("Snapshot katalog lokal belum tersedia; memakai TechAPI langsung.", error);
+  }
+
+  if (!index) {
+    const response = await fetch(`${TECH_API_BASE}/smartphones/search.json`, { cache: "default" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    index = await response.json();
+    catalogSource = "TechAPI langsung";
+  }
   if (!Array.isArray(index.fields) || !Array.isArray(index.rows)) {
     throw new Error("Format indeks TechAPI tidak dikenali.");
   }
@@ -110,7 +161,8 @@ async function loadRemoteCatalog() {
 
   const existing = new Set(dataIds());
   state.data.phones.push(...remote.filter(phone => !existing.has(phone.id)));
-  $("#catalogStatus").textContent = `Katalog siap: ${remote.length.toLocaleString("id-ID")} model dari merek populer (rilis ${MIN_CATALOG_YEAR} ke atas). Ketik minimal 2 karakter untuk mencari.`;
+  const releaseLabel = snapshotMeta?.release ? ` · dataset ${snapshotMeta.release}` : "";
+  $("#catalogStatus").textContent = `Katalog siap: ${remote.length.toLocaleString("id-ID")} model dari merek populer (rilis ${MIN_CATALOG_YEAR} ke atas) · ${catalogSource}${releaseLabel}. Ketik minimal 2 karakter untuk mencari.`;
   return true;
 }
 
@@ -143,9 +195,20 @@ function remoteCameraValue(camera, key) {
 
 function mapRemoteSpecs(detail, phone) {
   const specs = {};
+  const fieldSources = {};
+  const recordSource = {
+    providerId: "techapi",
+    name: "TechAPI",
+    sourceUrls: Array.isArray(detail.source_urls) ? detail.source_urls : [],
+    checkedAt: (detail.updated_at || detail.created_at || "").slice(0,10) || "-",
+    verificationStatus: detail.verified === true ? "verified" : "unverified"
+  };
   const set = (category, id, display, numeric) => {
     specs[category] ||= {};
     specs[category][id] = remoteValue(display, numeric);
+    if (display !== "-" && display !== null && display !== undefined && display !== "") {
+      fieldSources[`${category}.${id}`] = { ...recordSource };
+    }
   };
   const cameras = Array.isArray(detail.cameras) ? detail.cameras : [];
   const camera = type => cameras.find(item => item.type === type);
@@ -211,6 +274,7 @@ function mapRemoteSpecs(detail, phone) {
   set("benchmark","geekbench_multi","-"); set("benchmark","3dmark","-"); set("benchmark","battery_score","-");
 
   phone.specs = specs;
+  phone.fieldSources = fieldSources;
   phone.remoteDetail = detail;
   phone.score = detail.score || null;
   phone.priceUsd = typeof detail.msrp_usd === "number" ? detail.msrp_usd : null;
@@ -246,7 +310,28 @@ function ensureSelectedDetails() {
   }
 }
 
+function getPriceObservation(phoneId) {
+  return state.priceData?.observations?.find(item => item.phoneId === phoneId) || null;
+}
+
+function formatIDR(value) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency", currency: "IDR", maximumFractionDigits: 0
+  }).format(value);
+}
+
 function getValue(phone, categoryId, itemId) {
+  if (categoryId === "umum" && itemId === "price") {
+    const observation = getPriceObservation(phone.id);
+    if (observation && Number.isFinite(observation.minPrice)) {
+      return {
+        display: `Mulai ${formatIDR(observation.minPrice)}`,
+        numeric: observation.minPrice,
+        source: "dprice",
+        checkedAt: observation.observedAt || "-"
+      };
+    }
+  }
   if (phone.provider === "techapi" && !phone.detailLoaded) return { display: "Memuat…" };
   return phone.specs?.[categoryId]?.[itemId] ?? { display: "-" };
 }
@@ -475,7 +560,8 @@ async function init() {
   bindEvents();
   try {
     state.data = await loadPhoneData();
-    $("#catalogStatus").textContent = "Data contoh lokal siap. Memuat katalog smartphone eksternal…";
+    await Promise.all([loadProviderRegistry(), loadPriceSnapshot()]);
+    $("#catalogStatus").textContent = "Data contoh lokal siap. Memuat snapshot katalog…";
     // Render data lokal tanpa menyentuh query URL, karena URL mungkin berisi slug
     // dari katalog jarak jauh yang belum selesai dimuat.
     renderOptions();

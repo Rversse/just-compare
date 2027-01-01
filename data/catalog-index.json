@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "provider": "techapi",
+  "release": null,
+  "generatedAt": null,
+  "sourceUrl": "https://gettechapi.github.io/TechAPI/v1/smartphones/search.json",
+  "license": "CC-BY-SA-4.0",
+  "fields": [],
+  "rows": [],
+  "note": "Snapshot akan diisi oleh workflow update-catalog. Frontend menggunakan fallback static API ketika snapshot kosong."
+}

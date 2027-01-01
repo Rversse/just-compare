@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "provider": "dprice",
+  "currency": "IDR",
+  "status": "not-configured",
+  "generatedAt": null,
+  "observations": [],
+  "note": "Harga baru tersedia setelah DPRICE_API_KEY disimpan sebagai GitHub Actions Secret dan price-watchlist.json berisi model yang sudah dipastikan."
+}

@@ -20,12 +20,26 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check app.js
+        run: |
+          node --check app.js
+          node --check scripts/lib/normalizer.mjs
+          node --check scripts/providers/techapi.mjs
+          node --check scripts/providers/dprice.mjs
+          node --check scripts/build-catalog.mjs
+          node --check scripts/refresh-prices.mjs
+          node --check scripts/test-data-engine.mjs
+      - name: Test multi-source normalizer
+        run: node scripts/test-data-engine.mjs
       - name: Validate data and required files
         run: |
           node - <<'NODE'
           const fs = require("node:fs");
           const data = JSON.parse(fs.readFileSync("phones.json", "utf8"));
+          const providers = JSON.parse(fs.readFileSync("data/providers.json", "utf8"));
+          const prices = JSON.parse(fs.readFileSync("data/prices.json", "utf8"));
+          const watchlist = JSON.parse(fs.readFileSync("data/price-watchlist.json", "utf8"));
+          const catalog = JSON.parse(fs.readFileSync("data/catalog-index.json", "utf8"));
+          const benchmarks = JSON.parse(fs.readFileSync("data/benchmarks.json", "utf8"));
           if (!Array.isArray(data.categories) || !Array.isArray(data.phones)) {
             throw new Error("phones.json must contain categories[] and phones[].");
           }
@@ -37,8 +51,33 @@ jobs:
             if (ids.has(phone.id)) throw new Error("Duplicate phone id: " + phone.id);
             ids.add(phone.id);
           }
-          for (const file of ["index.html", "styles.css", "features.css", "fluid.css", "app.js", "phones.json"]) {
+          if (!providers.providers?.techapi?.apiBase || !providers.providers?.dprice?.secretName) {
+            throw new Error("Provider registry must define TechAPI and optional DPrice.");
+          }
+          if (prices.currency !== "IDR" || !Array.isArray(prices.observations)) {
+            throw new Error("Price snapshot must contain IDR observations[].");
+          }
+          for (const item of prices.observations) {
+            if (item.currency !== "IDR" || !Number.isFinite(item.minPrice) || item.minPrice <= 0) {
+              throw new Error("Invalid IDR price observation: " + item.phoneId);
+            }
+          }
+          if (!Array.isArray(watchlist.items) || watchlist.items.length > 80) {
+            throw new Error("Price watchlist must contain at most 80 entries.");
+          }
+          if (!Array.isArray(catalog.fields) || !Array.isArray(catalog.rows)) {
+            throw new Error("Catalog snapshot must contain fields[] and rows[].");
+          }
+          if (!Array.isArray(benchmarks.observations)) {
+            throw new Error("Benchmark snapshot must contain observations[].");
+          }
+          for (const file of [
+            "index.html", "styles.css", "features.css", "fluid.css", "app.js", "phones.json",
+            "data/providers.json", "data/source-policy.json", "data/catalog-index.json",
+            "data/prices.json", "data/price-watchlist.json", "data/benchmarks.json",
+            "THIRD_PARTY_NOTICES.md"
+          ]) {
             if (!fs.existsSync(file)) throw new Error("Missing required file: " + file);
           }
-          console.log("Validated " + data.phones.length + " local records and " + data.categories.length + " categories.");
+          console.log("Validated " + data.phones.length + " local records, " + data.categories.length + " categories, and " + Object.keys(providers.providers).length + " providers.");
           NODE

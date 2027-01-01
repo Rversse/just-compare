@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "note": "Daftar harus memakai slug TechAPI yang valid dan query model/varian yang jelas. Jangan menambahkan model contoh yang belum diverifikasi.",
+  "maxItems": 80,
+  "items": []
+}

@@ -69,6 +69,73 @@ Redistribusi dataset turunan wajib mengikuti ketentuan ShareAlike. Lisensi kode 
 - Static API: https://gettechapi.github.io/TechAPI/
 - Lisensi data: https://github.com/GetTechAPI/TechAPI/blob/develop/data/LICENSE.md
 
+## Multi-source data engine
+
+Semua provider dinormalisasi ke kontrak data yang sama. Satu field dapat memiliki metadata sumber sendiri: `providerId`, `sourceUrls`, `checkedAt`, dan `verificationStatus`. Nilai yang bertentangan tidak dihapus; resolver memilih kandidat terverifikasi dengan prioritas sumber tertinggi, sambil mempertahankan alternatif untuk audit.
+
+File utama:
+- `data/providers.json`: registry provider, status akses, endpoint, lisensi, dan secret name (bukan API key).
+- `data/source-policy.json`: urutan prioritas dan kebijakan konflik.
+- `data/catalog-index.json`: snapshot katalog ringkas dari TechAPI; frontend memakainya lebih dulu dan fallback ke static API jika snapshot kosong.
+- `data/prices.json`: snapshot penawaran harga Indonesia dalam IDR.
+- `data/price-watchlist.json`: model/varian yang boleh dicari harganya. Default kosong agar tidak menghabiskan kuota.
+- `data/benchmarks.json`: kontrak observasi benchmark. Default kosong sampai sumber resmi/berizin tersedia.
+- `scripts/lib/normalizer.mjs`: validasi nilai, prioritas sumber, dan aturan mata uang.
+- `scripts/providers/techapi.mjs`: adapter katalog smartphone TechAPI.
+- `scripts/providers/dprice.mjs`: adapter harga DPrice opsional.
+- `scripts/build-catalog.mjs` dan `scripts/refresh-prices.mjs`: perintah refresh.
+
+### Provider yang aktif dan yang menunggu akses
+
+| Provider | Cakupan | Kondisi |
+|---|---|---|
+| TechAPI | Katalog dan spesifikasi smartphone | Aktif, static JSON, tanpa API key, CC BY-SA 4.0 |
+| DPrice | Penawaran dan riwayat harga marketplace Indonesia | Opsional, API key, free tier 1.000 request/hari dan 30 request/menit menurut dokumentasi provider |
+| Geekbench Browser API | Hasil Geekbench | Belum aktif; API masih development dan key harus diminta |
+| Produsen | Spesifikasi resmi dan dukungan software | Sumber URL manual per-field; tidak ada satu API publik universal |
+| UL 3DMark | Skor 3DMark | Belum aktif; belum ada API publik umum yang diverifikasi untuk integrasi ini |
+
+Dokumentasi provider: [TechAPI](https://github.com/GetTechAPI/TechAPI), [DPrice Developers](https://dprice.id/developers), [Geekbench Browser API](https://www.geekbench.com/api/api.html).
+
+### Harga Indonesia (opsional)
+
+1. Buat API key DPrice dan simpan di GitHub repository **Settings → Secrets and variables → Actions** dengan nama `DPRICE_API_KEY`.
+2. Isi `data/price-watchlist.json` hanya dengan model yang sudah dipastikan ada di katalog TechAPI. Setiap entry harus berisi `phoneId` (slug), `brand`, `model`, dan `query` yang menyebut varian yang tepat.
+3. Jalankan workflow **Refresh Indonesia smartphone prices** secara manual atau tunggu jadwal mingguan.
+4. Workflow mengambil listing baru, melewati penawaran yang ditandai anomali oleh provider, menyimpan snapshot IDR, lalu membuka PR. Workflow tidak pernah commit langsung ke `main`.
+5. Maksimal 80 item watchlist per siklus (maksimal 160 request normal). Nilai harga adalah observasi listing, bukan harga checkout final.
+
+API key hanya dipakai di GitHub Actions Secret. Jangan mengirim atau menaruhnya di `app.js`, `index.html`, `phones.json`, maupun file hasil build. Jika secret belum diatur atau watchlist kosong, refresh harga dilewati tanpa gagal.
+
+### Pembaruan katalog
+
+Workflow **Refresh smartphone catalog snapshot** berjalan mingguan dan dapat dijalankan manual dari tab Actions. Workflow mengambil rilis TechAPI terbaru, membangun indeks lokal untuk merek yang dikurasi, lalu membuka PR jika snapshot berubah. Detail spesifikasi penuh tetap diambil on demand agar repository tidak menyalin puluhan ribu file detail.
+
+### Benchmark dan konflik antar-sumber
+
+- Jangan menganggap skor kategori TechAPI sebagai AnTuTu, Geekbench, atau 3DMark.
+- Benchmark mentah baru boleh masuk jika suite/version, platform, model/varian, score/unit, tanggal, dan source URL diketahui.
+- Harga hanya dibandingkan jika sama-sama IDR, kondisi barang sama, dan varian memori/region sesuai.
+- Nilai sumber berbeda disimpan sebagai kandidat; sumber terverifikasi tidak ditimpa sumber yang belum diverifikasi.
+- Harga USD global tidak dikonversi menjadi harga pasar Indonesia.
+
+## Menjalankan data engine lokal
+
+Dengan Node.js 22 (tanpa dependency pihak ketiga):
+
+```bash
+node scripts/build-catalog.mjs
+node scripts/test-data-engine.mjs
+```
+
+Untuk refresh harga, set environment variable `DPRICE_API_KEY` dan isi watchlist terlebih dahulu:
+
+```bash
+DPRICE_API_KEY=... node scripts/refresh-prices.mjs
+```
+
+Jangan memasukkan key ke repository atau commit file environment lokal.
+
 ## Menjalankan lokal
 
 Jalankan server statis karena fetch tidak bekerja normal dari skema file://.
@@ -149,7 +216,7 @@ Tiga perangkat contoh dari gambar referensi tetap berstatus **unverified**. Nila
 
 ## Validasi otomatis
 
-GitHub Actions menjalankan pemeriksaan sintaks JavaScript, JSON, record lokal, dan keberadaan file frontend. Tidak ada dependency install, deployment Vercel, atau deployment GitHub Pages di workflow validasi.
+GitHub Actions menjalankan pemeriksaan sintaks JavaScript, pengujian normalizer, validasi JSON, snapshot harga IDR, watchlist, dan keberadaan file frontend. Workflow pembaruan data terpisah membuka PR; tidak ada dependency install atau deployment Vercel.
 
 ## Migrasi ke API sendiri
 

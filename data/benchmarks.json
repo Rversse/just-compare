@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "status": "not-configured",
+  "observations": [],
+  "requiredMetadata": [
+    "phoneId",
+    "benchmark",
+    "suiteVersion",
+    "score",
+    "unit",
+    "platform",
+    "observedAt",
+    "sourceUrl",
+    "provider",
+    "verificationStatus"
+  ],
+  "note": "Tidak ada skor benchmark mentah yang diisi sampai ada sumber resmi/berizin dan hasil yang terikat ke model/varian yang benar."
+}
